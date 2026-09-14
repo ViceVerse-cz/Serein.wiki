@@ -73,4 +73,3 @@ Community appearance can be reset from Settings or with `Ctrl+Shift+F12`.
 | Limit exceeded | Package/module size, I/O, text, panel count/depth, storage, or image bounds |
 | Plugin execution failed | Wasm imports, memory/export contract, panic, fuel, or stack exhaustion |
 | Catalog download rejected | HTTPS URL, exact byte count, SHA-256, source commit, or response limit |
-

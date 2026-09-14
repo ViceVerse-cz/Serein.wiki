@@ -70,4 +70,3 @@ sha256sum packages/hello-serein.serein-extension
 On macOS, `shasum -a 256` may be used when `sha256sum` is unavailable.
 
 Continue with [Publishing to the Community Catalog](Publishing-to-the-Community-Catalog).
-

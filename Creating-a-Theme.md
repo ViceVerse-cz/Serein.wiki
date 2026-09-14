@@ -111,4 +111,3 @@ Import the file from **Settings → Themes → Import**. If colors make controls
 See the maintained [`Theme API`](https://github.com/ViceVerse-cz/Serein/blob/main/docs/theme-api.md) and the complete bundled [Ocean example](https://github.com/ViceVerse-cz/Serein/blob/main/extensions/ocean.serein-extension).
 
 Continue with [Testing and Packaging](Testing-and-Packaging).
-

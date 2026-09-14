@@ -42,4 +42,3 @@ The catalog is free. There are no automatic updates or background catalog refres
 Plugins do not receive network, filesystem, process, credential, microphone, camera, or direct Discord access. They run on demand in a bounded WebAssembly sandbox without WASI or host imports. A theme never executes code.
 
 Read [API and security reference](API-and-Security-Reference) before requesting capabilities or storing data.
-

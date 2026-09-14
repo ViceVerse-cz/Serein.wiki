@@ -123,4 +123,3 @@ python pack.py hello-serein/manifest.json target/wasm32-unknown-unknown/release/
 Copy [`pack.py`](https://github.com/ViceVerse-cz/Serein/blob/main/examples/extensions/pack.py) from the starter. It combines the manifest and Wasm bytes without downloading or executing creator code, then prints the package size and SHA-256 digest.
 
 Continue with [Testing and Packaging](Testing-and-Packaging).
-
