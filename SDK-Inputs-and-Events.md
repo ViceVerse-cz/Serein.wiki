@@ -1,5 +1,5 @@
 > **Preview SDK — [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `3d94c76228d9`](https://github.com/ViceVerse-cz/Serein/tree/3d94c76228d9f2918fa8d22e78f40233ae4f90dc).
+> Source: [Serein `20e47b274d7f`](https://github.com/ViceVerse-cz/Serein/tree/20e47b274d7fa5e02f5cc955b6f0c85991defada).
 
 # Invocation and events
 
@@ -180,8 +180,10 @@ does not grant the current user's identity, conversation text or settings.
 | `members` | `AppEventKind::Members` | Loaded selected-channel members may have changed; additionally requires `data_events` and `members`. |
 | `presence` | `AppEventKind::Presence` | Known selected-context statuses may have changed; additionally requires `data_events` and `presence`. |
 | `read_state` | `AppEventKind::ReadState` | Selected-channel read/mention state may have changed; additionally requires `data_events` and `read_state`. |
+| `message_details` | `AppEventKind::MessageDetails` | Loaded selected-message metadata may have changed; additionally requires `data_events` and `message_details`. |
+| `relationships` | `AppEventKind::Relationships` | Loaded friends, requests or restricted-account lists may have changed; additionally requires `data_events` and `relationships`. |
 
-The five detailed reasons are opt-in: `data_events` requires `app_events`,
+The seven detailed reasons are opt-in: `data_events` requires `app_events`,
 and each reason also needs its corresponding read grant. Existing observers
 without `data_events` receive only the original six reasons. These are
 invalidation hints from observed app updates, not raw service events or payload

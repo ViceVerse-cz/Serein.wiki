@@ -15,4 +15,4 @@
 - [Panels and storage](SDK-Panels-and-Storage)
 - [Capabilities, ABI and limits](API-and-Security-Reference)
 
-[Serein source](https://github.com/ViceVerse-cz/Serein/tree/3d94c76228d9f2918fa8d22e78f40233ae4f90dc)
+[Serein source](https://github.com/ViceVerse-cz/Serein/tree/20e47b274d7fa5e02f5cc955b6f0c85991defada)
