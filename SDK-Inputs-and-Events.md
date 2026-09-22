@@ -1,5 +1,5 @@
 > **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `ac48e1c10ff3`](https://github.com/ViceVerse-cz/Serein/tree/ac48e1c10ff3d121a879b47da62e5533f18c32ec).
+> Source: [Serein `a584a2d909ed`](https://github.com/ViceVerse-cz/Serein/tree/a584a2d909edb3d330384d5108617e4af6a4eaab).
 
 # Invocation and events
 
@@ -78,9 +78,100 @@ common optional fields above may instead be serialized as `null`.
 
 | Wire field | SDK Rust / JSON type | Meaning and when supplied | Reading it |
 | --- | --- | --- | --- |
+| `host` | `Option<HostInfo>` / object or absent | Public host support information, injected on every current-host invocation without a grant. Available through `AppInvocation`; absent on older hosts. It contains supported names, not user grants. | `input.host.as_ref().is_some_and(\|host\| host.supports("message_content"))` |
 | `message_event` | `Option<MessageEvent>` / object or absent | Live message change. Available in `EventInvocation` and `AppInvocation`; requires `message_events` and the `message_event` surface. | `input.message_event.as_ref()` |
 | `app` | `Option<AppSnapshot>` / object or absent | Independently granted [app data](SDK-App-Data#app-data). Available in `AppInvocation`. The desktop supplies snapshots to foreground actions and app events; activation and message events do not currently receive them. | `input.app.as_ref().and_then(\|app\| app.timeline.as_ref())` |
 | `app_event` | `Option<AppEventKind>` / string or absent | Why the host scheduled an app observer. Requires `app_events` and the `app_event` surface. Available in `AppInvocation`. | `input.app_event == Some(AppEventKind::Connection)` |
+
+### HostInfo: discover supported names
+
+Current hosts inject this public, fixed support catalog into every Wasm call;
+no capability is required and no account data is present. `AppInvocation.host`
+is `None` on older hosts. `Invocation`/`EventInvocation` handlers continue to
+ignore this additional wire field. SDK support names are strings so future names
+can be inspected without decoding a newer capability/event enum.
+
+| Wire field | SDK Rust / JSON type | Meaning | Reading from `host: &HostInfo` |
+| --- | --- | --- | --- |
+| `api_version` | `u32` / integer | Current buffer/JSON ABI version, `1`. | `host.api_version` |
+| `sdk_revision` | `u32` / integer | Current discovery schema revision, `1`; not a release or protocol compatibility claim. | `host.sdk_revision` |
+| `capabilities` | `Vec<String>` / array of strings | Host-supported capability names (31 currently), not this plugin's granted capabilities. | `host.supports("forum_data")` |
+| `app_events` | `Vec<String>` / array of strings | Host-supported app-event names (21 currently), not an event subscription or delivery guarantee. | `host.supports_event("typing")` |
+
+A supported capability still needs to be declared and explicitly granted. Older
+hosts reject unknown required manifest capabilities **before** a handler can run;
+discovery cannot bypass installation validation. Use a compatible manifest to
+inspect support, and handle missing `host` without assuming support.
+
+This complete synthetic input shows the current support catalog without any
+account snapshot or grant-dependent data:
+
+```json
+{
+  "action": "show",
+  "values": {},
+  "host": {
+    "api_version": 1,
+    "sdk_revision": 1,
+    "capabilities": [
+      "message_content",
+      "forum_data",
+      "conversation_activity",
+      "channel_metadata",
+      "member_details",
+      "selected_message",
+      "composer",
+      "storage",
+      "deleted_messages",
+      "image_sharing",
+      "appearance",
+      "message_events",
+      "app_context",
+      "channel_directory",
+      "timeline",
+      "members",
+      "presence",
+      "voice_state",
+      "read_state",
+      "local_settings",
+      "navigation",
+      "local_notices",
+      "clipboard_write",
+      "voice_control",
+      "app_events",
+      "account_profile",
+      "guild_directory",
+      "channel_details",
+      "data_events",
+      "message_details",
+      "relationships"
+    ],
+    "app_events": [
+      "ready",
+      "navigation",
+      "context",
+      "connection",
+      "voice",
+      "settings",
+      "account",
+      "channels",
+      "members",
+      "presence",
+      "read_state",
+      "message_details",
+      "relationships",
+      "threads",
+      "roles",
+      "permissions",
+      "recovered",
+      "reactions",
+      "pins",
+      "typing",
+      "polls"
+    ]
+  }
+}
+```
 
 ### Message event fields
 
@@ -180,14 +271,18 @@ does not grant the current user's identity, conversation text or settings.
 | `members` | `AppEventKind::Members` | Loaded selected-channel members may have changed; additionally requires `data_events` and either `members` or `member_details`. |
 | `presence` | `AppEventKind::Presence` | Known selected-context statuses may have changed; additionally requires `data_events` and `presence`. |
 | `read_state` | `AppEventKind::ReadState` | Selected-channel read/mention state may have changed; additionally requires `data_events` and `read_state`. |
-| `message_details` | `AppEventKind::MessageDetails` | Loaded selected-message metadata may have changed; additionally requires `data_events` and `message_details`. |
+| `message_details` | `AppEventKind::MessageDetails` | Loaded selected-message metadata may have changed; additionally requires `data_events` and either `message_details` or `message_content`. |
 | `relationships` | `AppEventKind::Relationships` | Loaded friends, requests or restricted-account lists may have changed; additionally requires `data_events` and `relationships`. |
-| `threads` | `AppEventKind::Threads` | Loaded selected-context thread/post metadata may have changed; additionally requires `data_events` and `channel_metadata`. |
+| `threads` | `AppEventKind::Threads` | Loaded selected-context thread/post metadata may have changed; additionally requires `data_events` and either `channel_metadata` or `forum_data`. |
 | `roles` | `AppEventKind::Roles` | Loaded member role/catalog data may have changed; additionally requires `data_events` and `member_details`. |
-| `permissions` | `AppEventKind::Permissions` | Selected-context permissions may have changed, including loss of data access; additionally requires `data_events` and either `channel_metadata` or `member_details`. |
-| `recovered` | `AppEventKind::Recovered` | The host observed accepted recovery/resynchronization; reread current groups, which may still be absent or partial. Additionally requires `data_events` and either `channel_metadata` or `member_details`; this is not replay of missed events. |
+| `permissions` | `AppEventKind::Permissions` | Selected-context permissions may have changed, including loss of data access; additionally requires `data_events` and at least one of `channel_metadata`, `member_details`, `forum_data`, `conversation_activity`, `message_content`. |
+| `recovered` | `AppEventKind::Recovered` | The host observed accepted recovery/resynchronization; reread current groups, which may still be absent or partial. Additionally requires `data_events` and at least one of `channel_metadata`, `member_details`, `forum_data`, `conversation_activity`, `message_content`; this is not replay of missed events. |
+| `reactions` | `AppEventKind::Reactions` | An accepted selected-message reaction change may affect loaded data; requires `data_events` and `conversation_activity`. Reaction summaries still need `message_details`. |
+| `pins` | `AppEventKind::Pins` | Selected-channel loaded pin data may have changed; requires `data_events` and `conversation_activity`. |
+| `typing` | `AppEventKind::Typing` | Selected-channel typing indicators may have changed or expired; requires `data_events` and `conversation_activity`. |
+| `polls` | `AppEventKind::Polls` | A loaded message's poll-presence marker may have changed; requires `data_events` and `message_content`. This is not a poll vote/results stream. |
 
-The eleven detailed reasons are opt-in: `data_events` requires `app_events`,
+The fifteen detailed reasons are opt-in: `data_events` requires `app_events`,
 and each reason also needs its corresponding read grant. Existing observers
 without `data_events` receive only the original six reasons. These are
 invalidation hints from observed app updates, not raw service events or payload

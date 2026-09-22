@@ -1,5 +1,5 @@
 > **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `ac48e1c10ff3`](https://github.com/ViceVerse-cz/Serein/tree/ac48e1c10ff3d121a879b47da62e5533f18c32ec).
+> Source: [Serein `a584a2d909ed`](https://github.com/ViceVerse-cz/Serein/tree/a584a2d909edb3d330384d5108617e4af6a4eaab).
 
 # Test and package an extension
 
@@ -31,7 +31,7 @@ the selected synthetic channel, or the unavailable-context message. Import alone
 does not grant permissions or execute the plugin.
 
 For an unchanged example, use its own manifest and matching compiled filename:
-`app_toolbox.wasm`, `guild_inspector.wasm`, `message_counter.wasm`, `message_delete_protector.wasm`, or
+`app_toolbox.wasm`, `guild_inspector.wasm`, `conversation_inspector.wasm`, `message_counter.wasm`, `message_delete_protector.wasm`, or
 `emoji_sticker_images.wasm`.
 
 ## Test and develop locally
@@ -83,7 +83,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/a584a2d909edb3d330384d5108617e4af6a4eaab/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:

@@ -1,5 +1,5 @@
 > **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `ac48e1c10ff3`](https://github.com/ViceVerse-cz/Serein/tree/ac48e1c10ff3d121a879b47da62e5533f18c32ec).
+> Source: [Serein `a584a2d909ed`](https://github.com/ViceVerse-cz/Serein/tree/a584a2d909edb3d330384d5108617e4af6a4eaab).
 
 # Serein extension SDK
 
@@ -28,9 +28,9 @@ Each reference explains the field's type, meaning, availability and how to use i
 
 ## Examples and source
 
-- [Rust SDK and complete example plugins](https://github.com/ViceVerse-cz/Serein/tree/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions)
-- [Versioned SDK authoring guide](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/README.md)
-- [Extension host contract](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/docs/extensions.md)
-- [Theme schema](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/docs/theme-api.md)
+- [Rust SDK and complete example plugins](https://github.com/ViceVerse-cz/Serein/tree/a584a2d909edb3d330384d5108617e4af6a4eaab/examples/extensions)
+- [Versioned SDK authoring guide](https://github.com/ViceVerse-cz/Serein/blob/a584a2d909edb3d330384d5108617e4af6a4eaab/examples/extensions/README.md)
+- [Extension host contract](https://github.com/ViceVerse-cz/Serein/blob/a584a2d909edb3d330384d5108617e4af6a4eaab/docs/extensions.md)
+- [Theme schema](https://github.com/ViceVerse-cz/Serein/blob/a584a2d909edb3d330384d5108617e4af6a4eaab/docs/theme-api.md)
 
 Plugins cannot call Discord, send messages, access credentials, open files or use the network. A supporting host and explicit user grants are required for each capability.
