@@ -1,7 +1,23 @@
-> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `a248c79b7e6c`](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074).
+> **Preview SDK - PR #402, not yet released**
+> Source: [Serein `e761bf0c2fdf`](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d).
 
 # Outputs and host actions
+
+**On this page**
+
+- [Choose the Rust result type](#choose-the-rust-result-type)
+- [Every output field](#every-output-field)
+- [Missing, null and empty values](#missing-null-and-empty-values)
+- [Rules for every host action](#rules-for-every-host-action)
+- [HostEffect index](#hosteffect-index)
+- [Open conversations, profiles and search](#open-conversations-profiles-and-search)
+- [All 18 AppView values](#all-18-appview-values)
+- [Show a local notice or copy text](#show-a-local-notice-or-copy-text)
+- [Control the current call](#control-the-current-call)
+- [Change local reading settings](#change-local-reading-settings)
+- [Change device-local notification settings](#change-device-local-notification-settings)
+  - [Complete notification interaction](#complete-notification-interaction)
+
 
 A handler returns a result describing what Serein should display or do. Some
 fields update the plugin's local state immediately; a draft change or app action
@@ -123,6 +139,26 @@ All examples below are complete JSON output objects. Other output fields are
 optional. IDs such as `"20"` are illustrative: use real IDs from granted input.
 Channel, message and user IDs are strings of decimal digits representing nonzero
 `u64` values, at most 20 bytes, not JSON numbers or names.
+
+### HostEffect index
+
+Each operation requires the listed capability and the shared Apply checks above.
+Follow an operation for its fields, example and additional checks.
+
+| JSON `type` | Required capability | Operation |
+| --- | --- | --- |
+| `navigate` | `navigation` | [Open a known channel](SDK-Outputs-and-Actions#open-conversations-profiles-and-search) |
+| `home` | `navigation` | [Return to Friends/Home](SDK-Outputs-and-Actions#open-conversations-profiles-and-search) |
+| `open_view` | `navigation` | [Open a native view](SDK-Outputs-and-Actions#all-18-appview-values) |
+| `open_profile` | `navigation` | [Open a known user's profile](SDK-Outputs-and-Actions#open-conversations-profiles-and-search) |
+| `jump_to_message` | `navigation` | [Jump to a message](SDK-Outputs-and-Actions#open-conversations-profiles-and-search) |
+| `search` | `navigation` | [Search the current conversation](SDK-Outputs-and-Actions#open-conversations-profiles-and-search) |
+| `notice` | `local_notices` | [Show a local notice](SDK-Outputs-and-Actions#show-a-local-notice-or-copy-text) |
+| `copy_text` | `clipboard_write` | [Copy text to the clipboard](SDK-Outputs-and-Actions#show-a-local-notice-or-copy-text) |
+| `set_voice` | `voice_control` | [Set mute and deafen](SDK-Outputs-and-Actions#control-the-current-call) |
+| `leave_voice` | `voice_control` | [Leave the current call](SDK-Outputs-and-Actions#control-the-current-call) |
+| `set_local_settings` | `local_settings` | [Change reading preferences](SDK-Outputs-and-Actions#change-local-reading-settings) |
+| `set_notification_settings` | `notification_settings` | [Change device notifications](SDK-Outputs-and-Actions#change-device-local-notification-settings) |
 
 ### Open conversations, profiles and search
 
@@ -277,12 +313,14 @@ them.
 | `show_members` | Boolean. | Keep the People/member list open in wide windows. |
 | `animate_gifs` | Boolean. | Allow visible chat GIFs to animate automatically. |
 | `hide_media_links` | Boolean. | Hide standalone image/GIF links when their preview is shown. |
+| `smooth_scrolling` | Boolean. | Animate scrolling. |
+| `scroll_speed_percent` | Integer, 25 through 300 inclusive. | Scroll speed percentage; 100 is normal. |
 
 ```json
 {
   "effects": [{
     "type": "set_local_settings",
-    "settings": {"zoom_percent": 110, "animate_gifs": false}
+    "settings": {"zoom_percent": 110, "animate_gifs": false, "smooth_scrolling": true, "scroll_speed_percent": 125}
   }]
 }
 ```
@@ -292,3 +330,112 @@ a value: `{}` or an all-null patch is invalid. `false` is a real boolean change,
 not an omitted value. A value equal to the current preference is allowed.
 Unknown fields and out-of-range values are rejected. Other preferences, including
 external-link confirmation, are outside this patch.
+
+### Change device-local notification settings
+
+`set_notification_settings` / `HostEffect::SetNotificationSettings` requires the
+separate `notification_settings` capability. Its required `settings` object is a
+`NotificationSettingsPatch`. Every field in
+[`NotificationSettingsSnapshot`](SDK-Settings#notificationsettingssnapshot-device-local-notifications)
+has a matching optional patch field: `Option<bool>` for the fourteen toggles and
+`Option<u8>` for `volume` (0 through 100 inclusive). JSON uses booleans and an
+integer respectively. `disable_sounds` is the master switch; it does not overwrite
+individual cue toggles. Zero volume also silences sounds.
+
+These are local preferences saved through the app's ordinary device-preference
+path. This action does not update Discord account/server/channel notification
+settings, play a sound, start a call or change microphone/camera state.
+
+As with reading settings, omitted or `null` fields preserve their **Apply-time**
+values, and at least one field must have a value. Empty/all-null patches, unknown
+fields and out-of-range values are rejected without applying any part of the
+patch. Foreground `message`, `composer` and `panel` actions may propose one effect;
+background activation/message/app events cannot change settings. The result shows
+the proposed values and requires **Apply**, which rechecks the plugin, grant and
+account/conversation context. Closing the result makes no change.
+
+#### Complete notification interaction
+
+Declare a `panel` action named `quiet` and request `notification_settings` in the
+manifest. This synthetic input supplies all fields of the current snapshot:
+
+```json
+{
+  "action": "quiet",
+  "values": {},
+  "app": {
+    "notification_settings": {
+      "new_message": true,
+      "current_channel": false,
+      "incoming_ring": true,
+      "outgoing_ring": true,
+      "disable_sounds": false,
+      "unread_badge": true,
+      "mute": true,
+      "unmute": true,
+      "deafen": true,
+      "undeafen": true,
+      "camera_on": true,
+      "screen_share_on": true,
+      "user_join": true,
+      "user_leave": true,
+      "volume": 75
+    }
+  }
+}
+```
+
+This complete SDK handler proposes silencing sounds only when the snapshot is
+available and sounds are currently enabled. It preserves the volume and every
+individual cue choice.
+
+```rust
+use serein_extension_sdk::{
+    AppInvocation, AppOutput, HostEffect, NotificationSettingsPatch,
+};
+
+fn handle(input: AppInvocation) -> AppOutput {
+    if input.app_event.is_some() || input.message_event.is_some()
+        || input.invocation.action != "quiet"
+    {
+        return AppOutput::default();
+    }
+    let Some(settings) = input.app.as_ref()
+        .and_then(|app| app.notification_settings.as_ref())
+    else {
+        return AppOutput::default();
+    };
+    if settings.disable_sounds {
+        return AppOutput::default();
+    }
+    AppOutput {
+        effects: vec![HostEffect::SetNotificationSettings {
+            settings: NotificationSettingsPatch {
+                disable_sounds: Some(true),
+                ..Default::default()
+            },
+        }],
+        ..Default::default()
+    }
+}
+
+serein_extension_sdk::export!(handle);
+```
+
+For the input above, the effect is:
+
+```json
+{
+  "effects": [{
+    "type": "set_notification_settings",
+    "settings": {"disable_sounds": true}
+  }]
+}
+```
+
+The host displays the proposal; returning this JSON alone changes nothing.
+After Apply, the current local sound preferences use the master disable while
+other values remain unchanged. Plugins observing `settings` events receive a
+fresh notification snapshot only with the matching grant. An older host rejects
+a manifest requesting `notification_settings`; support discovery cannot bypass
+that install-time check.

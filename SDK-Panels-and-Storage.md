@@ -1,7 +1,16 @@
-> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `a248c79b7e6c`](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074).
+> **Preview SDK - PR #402, not yet released**
+> Source: [Serein `e761bf0c2fdf`](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d).
 
 # Panels and storage
+
+**On this page**
+
+- [The nine element types](#the-nine-element-types)
+- [IDs and panel limits](#ids-and-panel-limits)
+- [How a button receives form values](#how-a-button-receives-form-values)
+- [Storage is one value, not a filesystem](#storage-is-one-value-not-a-filesystem)
+- [Complete settings panel and Save handler](#complete-settings-panel-and-save-handler)
+
 
 A panel is a list of native controls returned by your handler. Serein renders
 those controls; the plugin does not run while they are drawn. Editing a field
@@ -245,4 +254,4 @@ python pack.py panel-settings/manifest.json target/wasm32-unknown-unknown/releas
 ```
 
 For a larger working panel with app
-proposals, read [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/app-toolbox/src/lib.rs).
+proposals, read [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/app-toolbox/src/lib.rs).

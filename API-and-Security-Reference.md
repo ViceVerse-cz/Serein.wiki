@@ -1,13 +1,20 @@
-> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `a248c79b7e6c`](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074).
+> **Preview SDK - PR #402, not yet released**
+> Source: [Serein `e761bf0c2fdf`](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d).
 
 # API and security reference
 
-## Capability reference
+**On this page**
+
+  - [Capability reference](#capability-reference)
+- [ABI version 1](#abi-version-1)
+- [Resource and privacy limits](#resource-and-privacy-limits)
+
+
+### Capability reference
 
 Each capability is independent and requires user consent. An update requests
 renewed consent; adding a read grant does not grant commands. The SDK currently
-supports 31 capabilities, with at most 32 distinct declarations per manifest.
+supports 32 capabilities, with at most 32 distinct declarations per manifest.
 
 | Capability | Granted behavior | Scope / confirmation |
 | --- | --- | --- |
@@ -36,7 +43,8 @@ supports 31 capabilities, with at most 32 distinct declarations per manifest.
 | `presence` | Read cached status strings for that context | At most 100; no activity/private device payloads |
 | `voice_state` | Read current call state and participant IDs | At most 64 participants; no raw media |
 | `read_state` | Read current channel unread/mention summary | Unknown unread remains distinct from false |
-| `local_settings` | Read and propose changing five local preferences | Zoom/sidebar/member list/GIFs/media links; changes require Apply |
+| `local_settings` | Read and propose changing seven local reading preferences | Zoom/sidebar/member list/GIFs/media links/smooth scrolling/scroll speed; changes require Apply |
+| `notification_settings` | Read and propose changing device-local notification preferences | Sound volume, sound toggles and unread badge; changes require Apply; no Discord notification settings |
 | `navigation` | Propose channel, Home, view, profile, message or search navigation | Existing native paths; each command requires Apply |
 | `local_notices` | Propose an in-app toast | At most 1,024 text bytes; requires Apply |
 | `clipboard_write` | Propose replacing clipboard text | At most 4,096 bytes; requires Apply; no clipboard read |
@@ -54,7 +62,7 @@ capability probe. Current hosts inject a public support catalog available as
 `AppInvocation.host`; missing means an older host. Its string-based
 `supports("message_content")` and `supports_event("typing")` helpers report host
 support, never grants. Unsupported required manifest capabilities still prevent
-installation before your handler runs. See [HostInfo](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/docs/extension-sdk-reference.md#hostinfo-discover-supported-names).
+installation before your handler runs. See [HostInfo](SDK-Inputs-and-Events#hostinfo-discover-supported-names).
 
 Rust authors use `export!`. Other languages must export:
 
@@ -88,7 +96,7 @@ invocation input/output, panel complexity, queues and plugin storage.
 | Execution fuel | 5,000,000 | Shared by parsing and execution; a valid-sized input can still exhaust it. |
 | Wasm call depth / interpreter stack | 128 calls / 256 KiB | Avoid deep recursion. |
 | Serialized input and output | 256 KiB each | Count UTF-8 and JSON escaping, including nested storage JSON. |
-| Manifest actions / capabilities | 16 / 32 distinct | Only the 31 supported capability names are currently accepted. |
+| Manifest actions / capabilities | 16 / 32 distinct | Only the 32 supported capability names are currently accepted. |
 | Panel | 64 elements / 8 row levels | Includes nested children; text and input values are at most 4 KiB each. |
 | Plugin storage on disk | 1 MiB | Its practical size must also fit the smaller invocation/output budget. |
 | App snapshot | 64 KiB | Individual lists have smaller budgets; see the [data reference](SDK-App-Data#app-data). |

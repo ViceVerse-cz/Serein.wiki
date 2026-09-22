@@ -1,7 +1,24 @@
-> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `a248c79b7e6c`](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074).
+> **Preview SDK - PR #402, not yet released**
+> Source: [Serein `e761bf0c2fdf`](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d).
 
 # Build your first Serein plugin
+
+**On this page**
+
+- [Before you start](#before-you-start)
+- [Start with a working example](#start-with-a-working-example)
+- [Configure the manifest](#configure-the-manifest)
+  - [Action fields](#action-fields)
+  - [Generate and check a typed manifest](#generate-and-check-a-typed-manifest)
+- [Write the handler](#write-the-handler)
+- [Build and package](#build-and-package)
+- [Test and develop locally](#test-and-develop-locally)
+- [Choose your next step](#choose-your-next-step)
+- [Reactive message plugins](#reactive-message-plugins)
+- [App snapshots and host actions](#app-snapshots-and-host-actions)
+- [Activation examples](#activation-examples)
+- [ABI version 1](#abi-version-1)
+
 
 A plugin is a function: Serein passes it JSON, it returns JSON, and the host renders
 native controls or presents an action for the user to apply. Each call gets a fresh
@@ -13,13 +30,38 @@ app; return the appropriate output or host action instead.
 
 | I want to… | Read this |
 | --- | --- |
+| Understand what plugins can do | [SDK overview](SDK-Overview) |
 | Build and run a first plugin | Follow this page |
+| Diagnose an import, handler or Apply failure | [Troubleshooting](SDK-Troubleshooting) |
 | Understand handler input and reactive events | [Inputs and events](SDK-Inputs-and-Events#invocation-and-events) |
 | Read channels, messages, members, voice or settings | [App data fields](SDK-App-Data#app-data) |
 | Navigate, change settings or control the current call | [Outputs and host actions](SDK-Outputs-and-Actions#outputs-and-host-actions) |
 | Build a form and save its values | [Panels and storage](SDK-Panels-and-Storage#panels-and-storage) |
 | Choose permissions | [Capability reference](API-and-Security-Reference#capability-reference) |
 | Change colors or native control sizes | [Theme fields](Creating-a-Theme) |
+
+## Before you start
+
+You need a Serein source checkout, Rust installed through `rustup`, and Python 3
+available as `python`. Run commands in that checkout so Rust uses its pinned
+`rust-toolchain.toml`. Building the native demo also needs the platform build
+prerequisites in the [repository README](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/README.md). No Discord account or
+credentials are needed for this tutorial.
+
+You will create **Hello Context**, a small panel that displays the selected
+synthetic channel. The steps are: copy the manifest, copy the handler, build a
+Wasm module, package it, then import and enable it in the offline demo. A manifest
+declares permissions and entry points; it does not contain the plugin's code.
+
+Check your tools from the repository root:
+
+```powershell
+rustup show active-toolchain
+python --version
+```
+
+The first command should show the checkout's pinned toolchain, and the second
+Python 3. The first Rust command can install a missing pinned toolchain.
 
 ## Start with a working example
 
@@ -28,12 +70,12 @@ may not be available in a released build.
 
 | Example | What it demonstrates |
 | --- | --- |
-| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
-| [Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/guild-inspector/src/lib.rs) | Loaded channel/thread permissions, member nicknames, roles and server profiles |
-| [Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/conversation-inspector/src/lib.rs) | Rich summaries, forum flags, typing/pins and host discovery |
-| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
-| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
-| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment mode |
+| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
+| [Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/guild-inspector/src/lib.rs) | Loaded channel/thread permissions, member nicknames, roles and server profiles |
+| [Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/conversation-inspector/src/lib.rs) | Rich summaries, forum flags, typing/pins and host discovery |
+| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
+| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
+| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment mode |
 
 For this tutorial, use `app-toolbox/` in a development copy. Keep its `Cargo.toml`,
 and replace `manifest.json` and `src/lib.rs` with the examples below. The Cargo
@@ -48,7 +90,8 @@ once in the copied workspace to update its lockfile. Review and commit that
 
 ## Configure the manifest
 
-This complete manifest defines one tool that displays the current channel:
+Step 1: replace `examples/extensions/app-toolbox/manifest.json` with this complete
+manifest. It defines one tool that displays the current channel:
 
 ```json
 {
@@ -79,7 +122,7 @@ Replace the example author and source URL before publishing.
 | `license` | string | License label; include the actual license in your source too. |
 | `source` | string | Public HTTPS source link, at most 2,048 UTF-8 bytes, without embedded credentials. It is metadata, not code to execute. |
 | `kind` | string | `plugin` for Wasm; declarative themes use `theme`. |
-| `capabilities` | string array | Only the permissions needed. Each requires consent; names must be known and unique. At most 32 declarations, with 31 supported today. |
+| `capabilities` | string array | Only the permissions needed. Each requires consent; names must be known and unique. At most 32 declarations, with 32 supported today. |
 | `actions` | object array | Entry points invoked by users or the host. Plugins need 1–16 actions with unique IDs. |
 
 `name`, `version`, `author` and `license` must be nonempty, at most 128 UTF-8 bytes,
@@ -162,7 +205,8 @@ older hosts can reject capabilities accepted by a newer checker.
 
 ## Write the handler
 
-Put this in `app-toolbox/src/lib.rs`:
+Step 2: replace `examples/extensions/app-toolbox/src/lib.rs` with this handler.
+The `show` action matches the manifest above:
 
 ```rust
 use serein_extension_sdk::{AppInvocation, AppOutput, Element, Output};
@@ -194,7 +238,7 @@ serein_extension_sdk::export!(handle);
 
 ## Build and package
 
-For the tutorial above, run from `examples/extensions/`:
+Step 3: open a terminal in `examples/extensions/` and run:
 
 ```powershell
 rustup target add wasm32-unknown-unknown
@@ -202,20 +246,35 @@ cargo build --locked --release --target wasm32-unknown-unknown -p app-toolbox
 python pack.py app-toolbox/manifest.json target/wasm32-unknown-unknown/release/app_toolbox.wasm packages/hello-context.serein-extension
 ```
 
-`pack.py` combines compiled Wasm and the manifest into one JSON package. Python is
-an authoring tool, not an end-user dependency. The filename may differ from the ID.
+The build creates `target/wasm32-unknown-unknown/release/app_toolbox.wasm`.
+`pack.py` prints the package path, byte count and SHA-256, and creates
+`packages/hello-context.serein-extension`. It combines compiled Wasm and the
+manifest into one JSON package. Python is an authoring tool, not an end-user
+dependency. The package filename may differ from the manifest ID.
 
-From the repository root, start the offline app:
+If you set `CARGO_TARGET_DIR`, use that build directory in the Wasm path passed
+to `pack.py`; Cargo will not necessarily write into this example's `target/`.
+
+Step 4: return to the repository root and start the offline app:
 
 ```powershell
 cargo run --locked -p serein -- --demo
 ```
 
-In **Settings > Extensions**, import the package, review the `app_context` grant
-and enable it. On the **Hello Context** card, choose **Open tool**, then
+Step 5: in **Settings > Extensions**, import
+`examples/extensions/packages/hello-context.serein-extension`, review the
+`app_context` grant and enable it. On the **Hello Context** card, choose **Open tool**, then
 **Show current channel**. It displays
 the selected synthetic channel, or the unavailable-context message. Import alone
 does not grant permissions or execute the plugin.
+
+Success means the native panel shows `You are in ... (ID ...).` or
+`No accessible channel is selected.` Neither result sends a message. If the tool
+is missing or reports an error, use the [troubleshooting checklist](SDK-Troubleshooting).
+
+After editing the handler, rebuild and repackage, then import the new package and
+review its grants again. Replacing Rust source alone does not update an installed
+Wasm module.
 
 For an unchanged example, use its own manifest and matching compiled filename:
 `app_toolbox.wasm`, `guild_inspector.wasm`, `conversation_inspector.wasm`, `message_counter.wasm`, `message_delete_protector.wasm`, or
@@ -223,7 +282,7 @@ For an unchanged example, use its own manifest and matching compiled filename:
 
 ## Test and develop locally
 
-Append this test to the tutorial handler:
+Step 6: append this offline test to the tutorial handler:
 
 ```rust
 #[test]
@@ -242,6 +301,10 @@ Run from the repository root:
 cargo test --manifest-path examples/extensions/Cargo.toml --workspace --locked
 cargo clippy --manifest-path examples/extensions/Cargo.toml --workspace --all-targets --locked -- -D warnings
 ```
+
+Expect the `missing_channel_is_handled` test to pass. A passing native test proves
+this handler can decode the synthetic input and return the expected text; it does
+not prove Wasm imports, fuel limits or native UI behavior.
 
 `dispatch` handles `Invocation`; `dispatch_typed` supports wrappers. Both exercise
 JSON decoding/encoding and the 256 KiB I/O bound without raw pointers. Errors are
@@ -270,7 +333,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
@@ -279,10 +342,20 @@ Generate Rust API docs with:
 cargo doc --manifest-path examples/extensions/Cargo.toml --locked -p serein-extension-sdk --no-deps
 ```
 
+## Choose your next step
+
+- Add a native form and a Save button with [Panels and storage](SDK-Panels-and-Storage#panels-and-storage).
+- Read another granted group with [App data fields](SDK-App-Data#app-data).
+- Propose navigation or a settings change with [Outputs and host actions](SDK-Outputs-and-Actions#outputs-and-host-actions).
+- Choose a smaller starting example with the [SDK overview](SDK-Overview).
+
+Keep the first plugin working before adding more permissions. The sections below
+explain existing examples and the ABI; they are references, not extra tutorial steps.
+
 ## Reactive message plugins
 
-Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/message-counter/manifest.json) and
-[handler](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/message-counter/src/lib.rs), then read the
+Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/message-counter/manifest.json) and
+[handler](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/message-counter/src/lib.rs), then read the
 [message event fields](SDK-Inputs-and-Events#message-event-fields).
 Declare `message_events` and a `message_event` action, match the kind, and handle
 partial updates. Saving state requires a separate `storage` grant.
@@ -296,28 +369,28 @@ action to display saved results.
 The [app data reference](SDK-App-Data#app-data) explains
 every snapshot field, including unavailable and partial data.
 [Outputs and actions](SDK-Outputs-and-Actions#outputs-and-host-actions)
-explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/app-toolbox/src/lib.rs)
+explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/app-toolbox/src/lib.rs)
 demonstrates loaded account profiles, joined servers, selected-channel details,
-message metadata and relationships
-and all 11 host action types. Its passive observer requests `data_events` along
+message metadata, relationships, scrolling preferences and device-local notification
+settings, and all 12 host action types. Its passive observer requests `data_events` along
 with `app_events` and the relevant read grants; it stores no event counts or
 conversation data. Detailed events are coalesced invalidation hints, not a full
 change log. See [event grants and reasons](SDK-Inputs-and-Events#appeventkind-why-an-app-observer-ran).
 
-[Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/guild-inspector/src/lib.rs) is a smaller, separate example for
+[Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/guild-inspector/src/lib.rs) is a smaller, separate example for
 `channel_metadata` and `member_details`. It displays unknown topic/settings and
 permission values explicitly, caps its display to five loaded member rows and
 eight role labels, and fetches nothing. Its observer adds `app_events` and
 `data_events` and remains passive. Build/package it with the same commands using
 `-p guild-inspector`, `guild_inspector.wasm`, and its own manifest.
 
-[Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/conversation-inspector/src/lib.rs) demonstrates
+[Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/conversation-inspector/src/lib.rs) demonstrates
 `message_content`, `forum_data`, `conversation_activity` and public `host`
 discovery, including unknown pins and unsupported polls. It uses reusable offline
 fixtures and stays passive for events. Build it with `-p conversation-inspector`
 and package `conversation_inspector.wasm` with its own manifest.
 
-For failures, the host reports [sanitized execution categories](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/docs/extensions.md#safe-execution-diagnostics)
+For failures, the host reports [sanitized execution categories](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/docs/extensions.md#safe-execution-diagnostics)
 with practical next checks. Native dispatch tests do not substitute for real Wasm
 fuel/memory validation; private input/output is never echoed in these errors.
 
@@ -327,10 +400,11 @@ and [Panels and storage](SDK-Panels-and-Storage#panels-and-storage).
 
 ## Activation examples
 
-[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/message-delete-protector/src/lib.rs) is an opt-in
-activation plugin. Successful activation with the `deleted_messages` grant keeps
-loaded deleted messages in bounded session memory while enabled. No-op activation
-works; `preserve_deleted_messages` is a compatibility field. The host highlights
+[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions/message-delete-protector/src/lib.rs) is an opt-in
+activation plugin whose current handler returns `Output::default()`. The host
+interprets successful activation with the `deleted_messages` grant as consent to keep
+loaded deleted messages in bounded session memory while enabled. The handler does
+not need to return `preserve_deleted_messages`; that is a compatibility field. The host highlights
 retained text and offers local controls without calling Discord. Deleted bodies
 are never supplied to this plugin, written to disk, or recovered from before they
 were loaded. Disable, logout, permission revocation and eviction release them.
@@ -359,7 +433,7 @@ capability probe. Current hosts inject a public support catalog available as
 `AppInvocation.host`; missing means an older host. Its string-based
 `supports("message_content")` and `supports_event("typing")` helpers report host
 support, never grants. Unsupported required manifest capabilities still prevent
-installation before your handler runs. See [HostInfo](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/docs/extension-sdk-reference.md#hostinfo-discover-supported-names).
+installation before your handler runs. See [HostInfo](SDK-Inputs-and-Events#hostinfo-discover-supported-names).
 
 Rust authors use `export!`. Other languages must export:
 

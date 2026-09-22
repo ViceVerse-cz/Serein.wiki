@@ -1,36 +1,45 @@
-> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `a248c79b7e6c`](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074).
+> **Preview SDK - PR #402, not yet released**
+> Source: [Serein `e761bf0c2fdf`](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d).
 
 # Serein extension SDK
 
-Build a local Wasm plugin or declarative theme for Serein. A plugin receives a snapshot, returns native controls or proposes an action, and stops until its next invocation.
+Build local Wasm plugins and native themes. Start with a working example, then find the resource or action you need.
 
-**New here?** [Build your first plugin](Creating-a-Plugin): a complete manifest, handler, build command and offline test.
+## Start
 
-## Find the field or interaction you need
-
-| Task | Guide |
-| --- | --- |
-| Read an action, form value or message event | [Inputs and events](SDK-Inputs-and-Events) |
-| Read channels, messages, members, voice or settings | [App data fields](SDK-App-Data) |
-| Navigate, copy text or change app settings | [Outputs and host actions](SDK-Outputs-and-Actions) |
-| Build a form, handle Save and remember preferences | [Panels and storage](SDK-Panels-and-Storage) |
-| Pick permissions or check bounds | [Capabilities, ABI and limits](API-and-Security-Reference) |
-
-Each reference explains the field's type, meaning, availability and how to use it.
-
-## Build and share
-
-- [Build your first plugin](Creating-a-Plugin)
+- [SDK overview](SDK-Overview)
+- [First plugin](Creating-a-Plugin)
 - [Create a theme](Creating-a-Theme)
+
+## Choose a task
+
+| Task | Read |
+| --- | --- |
+| Understand how plugins run | [SDK overview](SDK-Overview) |
+| Identify users and relationships | [Users and relationships](SDK-Users-and-Relationships) |
+| Inspect servers, channels or forum threads | [Channels and guilds](SDK-Channels-and-Guilds) |
+| Read loaded messages, attachments, pins or typing | [Messages](SDK-Messages) |
+| Inspect members, roles or presence | [Members and roles](SDK-Members-and-Roles) |
+| Read current call or unread state | [Voice and read state](SDK-Voice-and-Read-State) |
+| Read or propose local preferences | [Settings](SDK-Settings) |
+| Navigate, copy text or propose an action | [Outputs and actions](SDK-Outputs-and-Actions) |
+| Build forms and save plugin state | [Panels and storage](SDK-Panels-and-Storage) |
+| Diagnose an error | [Troubleshooting](SDK-Troubleshooting) |
+
+## Reference
+
+- [App data index](SDK-App-Data)
+- [Inputs and events](SDK-Inputs-and-Events)
+- [Outputs and actions](SDK-Outputs-and-Actions)
+- [Panels and storage](SDK-Panels-and-Storage)
+- [Capabilities, ABI and limits](API-and-Security-Reference)
+
+## Help
+
+- [Troubleshooting](SDK-Troubleshooting)
 - [Test and package](Testing-and-Packaging)
-- [Publish to the community catalog](Publishing-to-the-Community-Catalog)
+- [Publish to the catalog](Publishing-to-the-Community-Catalog)
 
-## Examples and source
+[SDK examples and source](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/examples/extensions)
 
-- [Rust SDK and complete example plugins](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions)
-- [Versioned SDK authoring guide](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/examples/extensions/README.md)
-- [Extension host contract](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/docs/extensions.md)
-- [Theme schema](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/docs/theme-api.md)
-
-Plugins cannot call Discord, send messages, access credentials, open files or use the network. A supporting host and explicit user grants are required for each capability.
+Plugins cannot call Discord, send messages, access credentials, open files or use the network. Each capability needs explicit user consent.

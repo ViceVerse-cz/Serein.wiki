@@ -1,7 +1,17 @@
-> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `a248c79b7e6c`](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074).
+> **Preview SDK - PR #402, not yet released**
+> Source: [Serein `e761bf0c2fdf`](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d).
 
 # Invocation and events
+
+**On this page**
+
+- [Choose an input type](#choose-an-input-type)
+- [Common input fields](#common-input-fields)
+- [Additional wrapper fields](#additional-wrapper-fields)
+- [HostInfo: discover supported names](#hostinfo-discover-supported-names)
+- [Message event fields](#message-event-fields)
+- [AppEventKind: why an app observer ran](#appeventkind-why-an-app-observer-ran)
+
 
 An invocation is one call to your handler. The host chooses a declared action,
 collects the data that action is allowed to receive, and starts a fresh Wasm
@@ -95,7 +105,7 @@ can be inspected without decoding a newer capability/event enum.
 | --- | --- | --- | --- |
 | `api_version` | `u32` / integer | Current buffer/JSON ABI version, `1`. | `host.api_version` |
 | `sdk_revision` | `u32` / integer | Current discovery schema revision, `1`; not a release or protocol compatibility claim. | `host.sdk_revision` |
-| `capabilities` | `Vec<String>` / array of strings | Host-supported capability names (31 currently), not this plugin's granted capabilities. | `host.supports("forum_data")` |
+| `capabilities` | `Vec<String>` / array of strings | Host-supported capability names (32 currently), not this plugin's granted capabilities. | `host.supports("forum_data")` |
 | `app_events` | `Vec<String>` / array of strings | Host-supported app-event names (21 currently), not an event subscription or delivery guarantee. | `host.supports_event("typing")` |
 
 A supported capability still needs to be declared and explicitly granted. Older
@@ -134,6 +144,7 @@ account snapshot or grant-dependent data:
       "voice_state",
       "read_state",
       "local_settings",
+      "notification_settings",
       "navigation",
       "local_notices",
       "clipboard_write",
@@ -265,7 +276,7 @@ does not grant the current user's identity, conversation text or settings.
 | `connection` | `AppEventKind::Connection` | The app's Gateway connection state changed. It does not describe the voice transport. |
 | `context` | `AppEventKind::Context` | Loaded-data readiness, history/member freshness or access changed. This is not a notification for every message edit, member change or read-state change. |
 | `voice` | `AppEventKind::Voice` | The current call identity, phase, local controls, screen-share state or tracked participants changed. |
-| `settings` | `AppEventKind::Settings` | One of the five exposed local reading preferences changed. |
+| `settings` | `AppEventKind::Settings` | An exposed local reading or device-local notification preference changed; each snapshot requires its own grant. |
 | `account` | `AppEventKind::Account` | Account identity or loaded own profile may have changed; additionally requires `data_events` and `account_profile`. |
 | `channels` | `AppEventKind::Channels` | Joined guilds, visible channels or selected-channel details may have changed; additionally requires `data_events` and at least one of `guild_directory`, `channel_directory`, `channel_details`, `channel_metadata`. |
 | `members` | `AppEventKind::Members` | Loaded selected-channel members may have changed; additionally requires `data_events` and either `members` or `member_details`. |

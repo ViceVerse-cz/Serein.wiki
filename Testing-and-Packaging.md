@@ -1,13 +1,18 @@
-> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `a248c79b7e6c`](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074).
+> **Preview SDK - PR #402, not yet released**
+> Source: [Serein `e761bf0c2fdf`](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d).
 
 # Test and package an extension
 
-These commands use the [first-plugin tutorial](Creating-a-Plugin).
+**On this page**
+
+- [Build and package](#build-and-package)
+- [Test and develop locally](#test-and-develop-locally)
+- [Install and remove](#install-and-remove)
+
 
 ## Build and package
 
-For the tutorial above, run from `examples/extensions/`:
+Step 3: open a terminal in `examples/extensions/` and run:
 
 ```powershell
 rustup target add wasm32-unknown-unknown
@@ -15,20 +20,35 @@ cargo build --locked --release --target wasm32-unknown-unknown -p app-toolbox
 python pack.py app-toolbox/manifest.json target/wasm32-unknown-unknown/release/app_toolbox.wasm packages/hello-context.serein-extension
 ```
 
-`pack.py` combines compiled Wasm and the manifest into one JSON package. Python is
-an authoring tool, not an end-user dependency. The filename may differ from the ID.
+The build creates `target/wasm32-unknown-unknown/release/app_toolbox.wasm`.
+`pack.py` prints the package path, byte count and SHA-256, and creates
+`packages/hello-context.serein-extension`. It combines compiled Wasm and the
+manifest into one JSON package. Python is an authoring tool, not an end-user
+dependency. The package filename may differ from the manifest ID.
 
-From the repository root, start the offline app:
+If you set `CARGO_TARGET_DIR`, use that build directory in the Wasm path passed
+to `pack.py`; Cargo will not necessarily write into this example's `target/`.
+
+Step 4: return to the repository root and start the offline app:
 
 ```powershell
 cargo run --locked -p serein -- --demo
 ```
 
-In **Settings > Extensions**, import the package, review the `app_context` grant
-and enable it. On the **Hello Context** card, choose **Open tool**, then
+Step 5: in **Settings > Extensions**, import
+`examples/extensions/packages/hello-context.serein-extension`, review the
+`app_context` grant and enable it. On the **Hello Context** card, choose **Open tool**, then
 **Show current channel**. It displays
 the selected synthetic channel, or the unavailable-context message. Import alone
 does not grant permissions or execute the plugin.
+
+Success means the native panel shows `You are in ... (ID ...).` or
+`No accessible channel is selected.` Neither result sends a message. If the tool
+is missing or reports an error, use the [troubleshooting checklist](SDK-Troubleshooting).
+
+After editing the handler, rebuild and repackage, then import the new package and
+review its grants again. Replacing Rust source alone does not update an installed
+Wasm module.
 
 For an unchanged example, use its own manifest and matching compiled filename:
 `app_toolbox.wasm`, `guild_inspector.wasm`, `conversation_inspector.wasm`, `message_counter.wasm`, `message_delete_protector.wasm`, or
@@ -36,7 +56,7 @@ For an unchanged example, use its own manifest and matching compiled filename:
 
 ## Test and develop locally
 
-Append this test to the tutorial handler:
+Step 6: append this offline test to the tutorial handler:
 
 ```rust
 #[test]
@@ -55,6 +75,10 @@ Run from the repository root:
 cargo test --manifest-path examples/extensions/Cargo.toml --workspace --locked
 cargo clippy --manifest-path examples/extensions/Cargo.toml --workspace --all-targets --locked -- -D warnings
 ```
+
+Expect the `missing_channel_is_handled` test to pass. A passing native test proves
+this handler can decode the synthetic input and return the expected text; it does
+not prove Wasm imports, fuel limits or native UI behavior.
 
 `dispatch` handles `Invocation`; `dispatch_typed` supports wrappers. Both exercise
 JSON decoding/encoding and the 256 KiB I/O bound without raw pointers. Errors are
@@ -83,7 +107,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/e761bf0c2fdf1533a43ed3774771ca65c7fba19d/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
