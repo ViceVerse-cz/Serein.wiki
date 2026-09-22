@@ -1,5 +1,5 @@
 > **Preview SDK - PR #405, not yet released**
-> Source: [Serein `3c1747a73f07`](https://github.com/ViceVerse-cz/Serein/tree/3c1747a73f0789d4ef472b1be07d9724eaf7dfb1).
+> Source: [Serein `f21884e7adfd`](https://github.com/ViceVerse-cz/Serein/tree/f21884e7adfdc76960995cad9844fba8bb6ab417).
 
 # App data
 
