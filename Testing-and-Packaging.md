@@ -1,5 +1,5 @@
-> **Preview SDK — [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `886130029607`](https://github.com/ViceVerse-cz/Serein/tree/886130029607ef5ca49061ea6f71489f6d38201a).
+> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
+> Source: [Serein `ac48e1c10ff3`](https://github.com/ViceVerse-cz/Serein/tree/ac48e1c10ff3d121a879b47da62e5533f18c32ec).
 
 # Test and package an extension
 
@@ -31,7 +31,7 @@ the selected synthetic channel, or the unavailable-context message. Import alone
 does not grant permissions or execute the plugin.
 
 For an unchanged example, use its own manifest and matching compiled filename:
-`app_toolbox.wasm`, `message_counter.wasm`, `message_delete_protector.wasm`, or
+`app_toolbox.wasm`, `guild_inspector.wasm`, `message_counter.wasm`, `message_delete_protector.wasm`, or
 `emoji_sticker_images.wasm`.
 
 ## Test and develop locally
@@ -72,6 +72,19 @@ cargo run --locked --release -p extensions --example sdk_check -- examples/exten
 sandbox. It expects the original example behavior, so it is not a test runner for
 the modified Hello Context plugin. It reports sizes/timings and validates proposals
 without touching an account, clipboard or call. SDK CI runs these checks.
+
+The separate compatibility check uses an immutable compiled App Toolbox package
+from source commit `3d94c76228d9f2918fa8d22e78f40233ae4f90dc`, rather than rebuilding
+it against today's SDK:
+
+```powershell
+cargo run --locked --release -p extensions --example legacy_sdk_check
+```
+
+It exercises old foreground snapshots and five old data-event variants in the
+real offline Wasm sandbox, and rejects newer event kinds against the original
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
 

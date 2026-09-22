@@ -1,5 +1,5 @@
-> **Preview SDK — [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `886130029607`](https://github.com/ViceVerse-cz/Serein/tree/886130029607ef5ca49061ea6f71489f6d38201a).
+> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
+> Source: [Serein `ac48e1c10ff3`](https://github.com/ViceVerse-cz/Serein/tree/ac48e1c10ff3d121a879b47da62e5533f18c32ec).
 
 # Build your first Serein plugin
 
@@ -28,10 +28,11 @@ may not be available in a released build.
 
 | Example | What it demonstrates |
 | --- | --- |
-| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
-| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
-| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
-| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment mode |
+| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
+| [Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/guild-inspector/src/lib.rs) | Loaded channel/thread permissions, member nicknames, roles and server profiles |
+| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
+| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
+| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment mode |
 
 For this tutorial, use `app-toolbox/` in a development copy. Keep its `Cargo.toml`,
 and replace `manifest.json` and `src/lib.rs` with the examples below. The Cargo
@@ -77,7 +78,7 @@ Replace the example author and source URL before publishing.
 | `license` | string | License label; include the actual license in your source too. |
 | `source` | string | Public HTTPS source link, at most 2,048 UTF-8 bytes, without embedded credentials. It is metadata, not code to execute. |
 | `kind` | string | `plugin` for Wasm; declarative themes use `theme`. |
-| `capabilities` | string array | Only the permissions needed. Each requires consent; names must be known and unique. At most 32 declarations, with 26 supported today. |
+| `capabilities` | string array | Only the permissions needed. Each requires consent; names must be known and unique. At most 32 declarations, with 28 supported today. |
 | `actions` | object array | Entry points invoked by users or the host. Plugins need 1–16 actions with unique IDs. |
 
 `name`, `version`, `author` and `license` must be nonempty, at most 128 UTF-8 bytes,
@@ -216,7 +217,7 @@ the selected synthetic channel, or the unavailable-context message. Import alone
 does not grant permissions or execute the plugin.
 
 For an unchanged example, use its own manifest and matching compiled filename:
-`app_toolbox.wasm`, `message_counter.wasm`, `message_delete_protector.wasm`, or
+`app_toolbox.wasm`, `guild_inspector.wasm`, `message_counter.wasm`, `message_delete_protector.wasm`, or
 `emoji_sticker_images.wasm`.
 
 ## Test and develop locally
@@ -258,6 +259,19 @@ sandbox. It expects the original example behavior, so it is not a test runner fo
 the modified Hello Context plugin. It reports sizes/timings and validates proposals
 without touching an account, clipboard or call. SDK CI runs these checks.
 
+The separate compatibility check uses an immutable compiled App Toolbox package
+from source commit `3d94c76228d9f2918fa8d22e78f40233ae4f90dc`, rather than rebuilding
+it against today's SDK:
+
+```powershell
+cargo run --locked --release -p extensions --example legacy_sdk_check
+```
+
+It exercises old foreground snapshots and five old data-event variants in the
+real offline Wasm sandbox, and rejects newer event kinds against the original
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+This check does not test install/enable/disable/reload or account lifecycle.
+
 Generate Rust API docs with:
 
 ```powershell
@@ -266,8 +280,8 @@ cargo doc --manifest-path examples/extensions/Cargo.toml --locked -p serein-exte
 
 ## Reactive message plugins
 
-Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-counter/manifest.json) and
-[handler](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-counter/src/lib.rs), then read the
+Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/message-counter/manifest.json) and
+[handler](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/message-counter/src/lib.rs), then read the
 [message event fields](SDK-Inputs-and-Events#message-event-fields).
 Declare `message_events` and a `message_event` action, match the kind, and handle
 partial updates. Saving state requires a separate `storage` grant.
@@ -281,7 +295,7 @@ action to display saved results.
 The [app data reference](SDK-App-Data#app-data) explains
 every snapshot field, including unavailable and partial data.
 [Outputs and actions](SDK-Outputs-and-Actions#outputs-and-host-actions)
-explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/app-toolbox/src/lib.rs)
+explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/app-toolbox/src/lib.rs)
 demonstrates loaded account profiles, joined servers, selected-channel details,
 message metadata and relationships
 and all 11 host action types. Its passive observer requests `data_events` along
@@ -289,13 +303,20 @@ with `app_events` and the relevant read grants; it stores no event counts or
 conversation data. Detailed events are coalesced invalidation hints, not a full
 change log. See [event grants and reasons](SDK-Inputs-and-Events#appeventkind-why-an-app-observer-ran).
 
+[Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/guild-inspector/src/lib.rs) is a smaller, separate example for
+`channel_metadata` and `member_details`. It displays unknown topic/settings and
+permission values explicitly, caps its display to five loaded member rows and
+eight role labels, and fetches nothing. Its observer adds `app_events` and
+`data_events` and remains passive. Build/package it with the same commands using
+`-p guild-inspector`, `guild_inspector.wasm`, and its own manifest.
+
 Inputs are read-only copies. Returning `effects` proposes a change needing
 **Apply**. Storage and appearance have different timing; see the output reference
 and [Panels and storage](SDK-Panels-and-Storage#panels-and-storage).
 
 ## Activation examples
 
-[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-delete-protector/src/lib.rs) is an opt-in
+[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/ac48e1c10ff3d121a879b47da62e5533f18c32ec/examples/extensions/message-delete-protector/src/lib.rs) is an opt-in
 activation plugin. Successful activation with the `deleted_messages` grant keeps
 loaded deleted messages in bounded session memory while enabled. No-op activation
 works; `preserve_deleted_messages` is a compatibility field. The host highlights
