@@ -1,5 +1,5 @@
 > **Preview SDK - PR #405, not yet released**
-> Source: [Serein `3fc95bbb264d`](https://github.com/ViceVerse-cz/Serein/tree/3fc95bbb264dcb80c63f71288f1e79311b996baf).
+> Source: [Serein `3c1747a73f07`](https://github.com/ViceVerse-cz/Serein/tree/3c1747a73f0789d4ef472b1be07d9724eaf7dfb1).
 
 # Test and package an extension
 
@@ -107,7 +107,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/3fc95bbb264dcb80c63f71288f1e79311b996baf/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/3c1747a73f0789d4ef472b1be07d9724eaf7dfb1/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:

@@ -1,5 +1,5 @@
 > **Preview SDK - PR #405, not yet released**
-> Source: [Serein `3fc95bbb264d`](https://github.com/ViceVerse-cz/Serein/tree/3fc95bbb264dcb80c63f71288f1e79311b996baf).
+> Source: [Serein `3c1747a73f07`](https://github.com/ViceVerse-cz/Serein/tree/3c1747a73f0789d4ef472b1be07d9724eaf7dfb1).
 
 # Invocation and events
 
