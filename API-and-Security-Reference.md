@@ -1,5 +1,5 @@
 > **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `a584a2d909ed`](https://github.com/ViceVerse-cz/Serein/tree/a584a2d909edb3d330384d5108617e4af6a4eaab).
+> Source: [Serein `a248c79b7e6c`](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074).
 
 # API and security reference
 
@@ -54,7 +54,7 @@ capability probe. Current hosts inject a public support catalog available as
 `AppInvocation.host`; missing means an older host. Its string-based
 `supports("message_content")` and `supports_event("typing")` helpers report host
 support, never grants. Unsupported required manifest capabilities still prevent
-installation before your handler runs. See [HostInfo](https://github.com/ViceVerse-cz/Serein/blob/a584a2d909edb3d330384d5108617e4af6a4eaab/docs/extension-sdk-reference.md#hostinfo-discover-supported-names).
+installation before your handler runs. See [HostInfo](https://github.com/ViceVerse-cz/Serein/blob/a248c79b7e6c337d0ea630d43057df77fc50c074/docs/extension-sdk-reference.md#hostinfo-discover-supported-names).
 
 Rust authors use `export!`. Other languages must export:
 

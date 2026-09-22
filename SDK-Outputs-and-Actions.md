@@ -1,5 +1,5 @@
 > **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `a584a2d909ed`](https://github.com/ViceVerse-cz/Serein/tree/a584a2d909edb3d330384d5108617e4af6a4eaab).
+> Source: [Serein `a248c79b7e6c`](https://github.com/ViceVerse-cz/Serein/tree/a248c79b7e6c337d0ea630d43057df77fc50c074).
 
 # Outputs and host actions
 
