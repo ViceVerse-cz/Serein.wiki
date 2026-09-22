@@ -1,5 +1,5 @@
 > **Preview SDK — [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `20e47b274d7f`](https://github.com/ViceVerse-cz/Serein/tree/20e47b274d7fa5e02f5cc955b6f0c85991defada).
+> Source: [Serein `886130029607`](https://github.com/ViceVerse-cz/Serein/tree/886130029607ef5ca49061ea6f71489f6d38201a).
 
 # Build your first Serein plugin
 
@@ -28,10 +28,10 @@ may not be available in a released build.
 
 | Example | What it demonstrates |
 | --- | --- |
-| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/20e47b274d7fa5e02f5cc955b6f0c85991defada/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
-| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/20e47b274d7fa5e02f5cc955b6f0c85991defada/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
-| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/20e47b274d7fa5e02f5cc955b6f0c85991defada/examples/extensions/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
-| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/20e47b274d7fa5e02f5cc955b6f0c85991defada/examples/extensions/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment mode |
+| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
+| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
+| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
+| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment mode |
 
 For this tutorial, use `app-toolbox/` in a development copy. Keep its `Cargo.toml`,
 and replace `manifest.json` and `src/lib.rs` with the examples below. The Cargo
@@ -77,7 +77,7 @@ Replace the example author and source URL before publishing.
 | `license` | string | License label; include the actual license in your source too. |
 | `source` | string | Public HTTPS source link, at most 2,048 UTF-8 bytes, without embedded credentials. It is metadata, not code to execute. |
 | `kind` | string | `plugin` for Wasm; declarative themes use `theme`. |
-| `capabilities` | string array | Only the permissions needed. Each requires consent; names must be known and unique. At most 32 declarations, with 20 supported today. |
+| `capabilities` | string array | Only the permissions needed. Each requires consent; names must be known and unique. At most 32 declarations, with 26 supported today. |
 | `actions` | object array | Entry points invoked by users or the host. Plugins need 1–16 actions with unique IDs. |
 
 `name`, `version`, `author` and `license` must be nonempty, at most 128 UTF-8 bytes,
@@ -105,6 +105,58 @@ as `con` and `nul` are reserved. Themes declare no actions or capabilities.
 At most one action of **each** automatic surface is allowed: `activation`,
 `message_event` and `app_event`. A capability alone does not register a handler;
 declare its action too.
+
+### Generate and check a typed manifest
+
+The SDK also exports `Manifest`, `Action`, `Surface`, `ExtensionKind` and
+`Capability` for authoring tools. This complete native Rust program generates
+the same manifest as above:
+
+```rust
+use serein_extension_sdk::{
+    Action, Capability, ExtensionKind, Manifest, Surface, serde_json,
+};
+
+fn main() -> Result<(), serde_json::Error> {
+    let manifest = Manifest {
+        api_version: 1,
+        id: "hello-context".into(),
+        name: "Hello Context".into(),
+        version: "1.0.0".into(),
+        author: "Your name".into(),
+        license: "MIT".into(),
+        source: "https://example.org/hello-context".into(),
+        kind: ExtensionKind::Plugin,
+        capabilities: vec![Capability::AppContext],
+        actions: vec![Action {
+            id: "show".into(),
+            label: "Show current channel".into(),
+            surface: Surface::Panel,
+        }],
+    };
+    println!("{}", serde_json::to_string_pretty(&manifest)?);
+    Ok(())
+}
+```
+
+These types serialize and deserialize the host's manifest shape. Unknown fields
+and enum names are rejected; omitted `capabilities` and `actions` decode as empty
+vectors. Typed construction or successful JSON decoding does **not** validate
+IDs, limits, duplicate declarations or capability/surface combinations.
+
+From the repository root, check a standalone manifest with the host's authoritative
+`Manifest::validate` rules:
+
+```powershell
+cargo run --locked -p extensions --example manifest_check -- examples/extensions/app-toolbox/manifest.json
+```
+
+Replace the path to check your own file. The checker accepts a manifest JSON
+document of at most 16 KiB, not a packaged extension. It does not run Wasm,
+install a plugin or grant permissions. Passing checks only the manifest: package,
+Wasm imports, output validation, fuel and live compatibility remain separate.
+Import validates the manifest again using that installed host's supported rules;
+older hosts can reject capabilities accepted by a newer checker.
 
 ## Write the handler
 
@@ -214,8 +266,8 @@ cargo doc --manifest-path examples/extensions/Cargo.toml --locked -p serein-exte
 
 ## Reactive message plugins
 
-Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/20e47b274d7fa5e02f5cc955b6f0c85991defada/examples/extensions/message-counter/manifest.json) and
-[handler](https://github.com/ViceVerse-cz/Serein/blob/20e47b274d7fa5e02f5cc955b6f0c85991defada/examples/extensions/message-counter/src/lib.rs), then read the
+Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-counter/manifest.json) and
+[handler](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-counter/src/lib.rs), then read the
 [message event fields](SDK-Inputs-and-Events#message-event-fields).
 Declare `message_events` and a `message_event` action, match the kind, and handle
 partial updates. Saving state requires a separate `storage` grant.
@@ -229,7 +281,7 @@ action to display saved results.
 The [app data reference](SDK-App-Data#app-data) explains
 every snapshot field, including unavailable and partial data.
 [Outputs and actions](SDK-Outputs-and-Actions#outputs-and-host-actions)
-explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/20e47b274d7fa5e02f5cc955b6f0c85991defada/examples/extensions/app-toolbox/src/lib.rs)
+explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/app-toolbox/src/lib.rs)
 demonstrates loaded account profiles, joined servers, selected-channel details,
 message metadata and relationships
 and all 11 host action types. Its passive observer requests `data_events` along
@@ -243,7 +295,7 @@ and [Panels and storage](SDK-Panels-and-Storage#panels-and-storage).
 
 ## Activation examples
 
-[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/20e47b274d7fa5e02f5cc955b6f0c85991defada/examples/extensions/message-delete-protector/src/lib.rs) is an opt-in
+[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/886130029607ef5ca49061ea6f71489f6d38201a/examples/extensions/message-delete-protector/src/lib.rs) is an opt-in
 activation plugin. Successful activation with the `deleted_messages` grant keeps
 loaded deleted messages in bounded session memory while enabled. No-op activation
 works; `preserve_deleted_messages` is a compatibility field. The host highlights
