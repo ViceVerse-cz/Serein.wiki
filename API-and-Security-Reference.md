@@ -1,5 +1,5 @@
-> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `e1a403b17c47`](https://github.com/ViceVerse-cz/Serein/tree/e1a403b17c472ed6d5ce2b5060d804ec998cba18).
+> **Preview SDK — [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
+> Source: [Serein `ddb580e52b78`](https://github.com/ViceVerse-cz/Serein/tree/ddb580e52b78c09675aa51b44bba1bdcd5f73813).
 
 # API and security reference
 
@@ -7,7 +7,7 @@
 
 Each capability is independent and requires user consent. An update requests
 renewed consent; adding a read grant does not grant commands. The SDK currently
-supports 20 capabilities, with at most 32 distinct declarations per manifest.
+supports 24 capabilities, with at most 32 distinct declarations per manifest.
 
 | Capability | Granted behavior | Scope / confirmation |
 | --- | --- | --- |
@@ -19,6 +19,10 @@ supports 20 capabilities, with at most 32 distinct declarations per manifest.
 | `appearance` | Return a bounded declarative theme overlay | Native colors/control metrics; no arbitrary drawing |
 | `message_events` | Observe live create/update/delete events | Active accessible conversation; bounded best-effort delivery |
 | `app_context` | Read connection, current user and selected channel | Current session, optional fields |
+| `account_profile` | Read the current account's loaded avatar hash and own profile | Connected; optional display name, bio and pronouns; no credentials/connections |
+| `guild_directory` | Read loaded joined servers | At most 100 names/IDs/icon hashes; no fetch |
+| `channel_details` | Read selected-channel metadata, recipients and permission summary | Fresh accessible channel; at most 32 recipients; last-message ID/count require history access |
+| `data_events` | Opt into account/channel/member/presence/read-state invalidation hints | Requires `app_events` plus each reason's read grant |
 | `channel_directory` | Read accessible cached channels | At most 100; partial directory, no fetch |
 | `timeline` | Read ordinary loaded messages in the active conversation | Fresh readable timeline, at most 50; no deleted/ephemeral text |
 | `members` | Read loaded members or DM recipients | Active channel, at most 100; no fetch |
@@ -73,7 +77,7 @@ invocation input/output, panel complexity, queues and plugin storage.
 | Execution fuel | 5,000,000 | Shared by parsing and execution; a valid-sized input can still exhaust it. |
 | Wasm call depth / interpreter stack | 128 calls / 256 KiB | Avoid deep recursion. |
 | Serialized input and output | 256 KiB each | Count UTF-8 and JSON escaping, including nested storage JSON. |
-| Manifest actions / capabilities | 16 / 32 distinct | Only the 20 supported capability names are currently accepted. |
+| Manifest actions / capabilities | 16 / 32 distinct | Only the 24 supported capability names are currently accepted. |
 | Panel | 64 elements / 8 row levels | Includes nested children; text and input values are at most 4 KiB each. |
 | Plugin storage on disk | 1 MiB | Its practical size must also fit the smaller invocation/output budget. |
 | App snapshot | 64 KiB | Individual lists have smaller budgets; see the [data reference](SDK-App-Data#app-data). |

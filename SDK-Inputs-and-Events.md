@@ -1,5 +1,5 @@
-> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `e1a403b17c47`](https://github.com/ViceVerse-cz/Serein/tree/e1a403b17c472ed6d5ce2b5060d804ec998cba18).
+> **Preview SDK — [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
+> Source: [Serein `ddb580e52b78`](https://github.com/ViceVerse-cz/Serein/tree/ddb580e52b78c09675aa51b44bba1bdcd5f73813).
 
 # Invocation and events
 
@@ -175,10 +175,21 @@ does not grant the current user's identity, conversation text or settings.
 | `context` | `AppEventKind::Context` | Loaded-data readiness, history/member freshness or access changed. This is not a notification for every message edit, member change or read-state change. |
 | `voice` | `AppEventKind::Voice` | The current call identity, phase, local controls, screen-share state or tracked participants changed. |
 | `settings` | `AppEventKind::Settings` | One of the five exposed local reading preferences changed. |
+| `account` | `AppEventKind::Account` | Account identity or loaded own profile may have changed; additionally requires `data_events` and `account_profile`. |
+| `channels` | `AppEventKind::Channels` | Joined guilds, visible channels or selected-channel details may have changed; additionally requires `data_events` and at least one of `guild_directory`, `channel_directory`, `channel_details`. |
+| `members` | `AppEventKind::Members` | Loaded selected-channel members may have changed; additionally requires `data_events` and `members`. |
+| `presence` | `AppEventKind::Presence` | Known selected-context statuses may have changed; additionally requires `data_events` and `presence`. |
+| `read_state` | `AppEventKind::ReadState` | Selected-channel read/mention state may have changed; additionally requires `data_events` and `read_state`. |
+
+The five detailed reasons are opt-in: `data_events` requires `app_events`,
+and each reason also needs its corresponding read grant. Existing observers
+without `data_events` receive only the original six reasons. These are
+invalidation hints from observed app updates, not raw service events or payload
+patches. Rejected or no-op updates may also produce a hint. Permission changes may invalidate data without supplying a replacement.
 
 Treat the event as a reason to inspect the supplied snapshot, not as a complete
-change log. Pending app changes are coalesced per plugin; the snapshot is taken
-when the call is dispatched, so it can reflect several changes. There is no
+change log. Pending detailed changes of the same kind are coalesced per plugin.
+The snapshot is taken when the call is dispatched, so it can reflect several changes. There is no
 periodic timer or persistent plugin process. The [app-data example](SDK-App-Data#app-data) safely
 distinguishes app events from its foreground display action.
 
