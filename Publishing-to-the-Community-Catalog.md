@@ -1,97 +1,76 @@
+> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
+> Source: [Serein `3b4df5f96b11`](https://github.com/ViceVerse-cz/Serein/tree/3b4df5f96b1123f1d79fee8ac7ae71679491ce82).
+
 # Publish to the community catalog
 
-Serein's free catalog lists reviewed package bytes. The creator owns the source repository and release; Serein records where those exact bytes came from.
+## Creator workflow
 
-## 1. Prepare the source repository
+1. Keep source and license in a public Git repository. Use the standalone Rust
+   example under `examples/extensions/message-delete-protector` and its small SDK.
+   The [SDK authoring guide](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions/README.md#test-and-develop-locally)
+   covers native handler tests, typed panel values and JSON storage helpers; the v1
+   exports and existing plugin source remain compatible. For reactive plugins,
+   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions/message-counter/src/lib.rs) and the
+   [message-event guide](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions/README.md#reactive-message-plugins).
+   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
+   snapshots and user-confirmed host actions.
+2. Build a Wasm module implementing the version 1 ABI documented by the starter.
+   No native binary, installer, Git hook or build script runs on an end user's
+   computer. Other languages can implement the same Wasm buffer/JSON contract.
+3. Package the manifest and Wasm bytes (or declarative theme) as a single JSON
+   file. Test through Import with an offline `--demo` build first.
+4. Add the package and reproducible source/build instructions to `Serein-extensions`.
+   Commit the package first, then regenerate that repository's `catalog.json` with
+   the package commit. Its publishing script records immutable package URLs,
+   byte lengths and SHA-256 hashes. See the repository README for exact commands.
+5. Maintainers review each listed version, its capabilities and the source to
+   artifact relationship. A catalog checksum identifies reviewed bytes; it is
+   not a signature or a guarantee that code is harmless. Updates need review too.
 
-Before submission, the repository must contain:
+The in-app catalog reads `Serein-extensions/main/catalog.json`. A new catalog entry
+is not available through that endpoint until it reaches that repository's main branch. Empty catalogs
+are valid; imports allow development before a release is listed.
 
-- Source for the submitted version
-- A license compatible with the code and assets you publish
-- Reproducible build and packaging instructions
-- The manifest used inside the package
-- No credentials, private Discord data, or generated secrets
+## Shop previews
 
-Commit the final source and record its full commit ID:
-
-```sh
-git rev-parse HEAD
-```
-
-The catalog accepts a 40- or 64-character hexadecimal source commit.
-
-## 2. Publish a versioned release
-
-Create a version tag such as `v1.0.0` and attach the final `.serein-extension` file to a public GitHub Release. Use a versioned HTTPS URL and never replace a published artifact. If any byte changes, publish a new version and tag.
-
-The manifest version, source commit, artifact, hash, and byte count must all describe the same release.
-
-## 3. Add an optional preview
-
-A catalog entry may include one original or properly licensed PNG/JPEG showing the listed version.
-
-- Prefer a 16:9 image.
-- Pin the URL to a release or source commit.
-- Record its own SHA-256 and exact byte count.
-- Keep the compressed file at or below 256 KiB and each edge at or below 4,096 pixels.
-- Do not include private accounts, messages, notifications, or credentials.
-
-Packages without an image remain valid and receive a built-in illustration or palette preview.
-
-## 4. Add the catalog entry
-
-Fork [`ViceVerse-cz/Serein`](https://github.com/ViceVerse-cz/Serein), edit [`extensions/catalog.json`](https://github.com/ViceVerse-cz/Serein/blob/main/extensions/catalog.json), and add one entry:
-
-```json
-{
-  "manifest": {
-    "api_version": 1,
-    "id": "hello-serein",
-    "name": "Hello Serein",
-    "version": "1.0.0",
-    "author": "Your name",
-    "license": "MIT",
-    "source": "https://github.com/your-name/hello-serein",
-    "kind": "plugin",
-    "capabilities": [],
-    "actions": [
-      {"id": "open", "label": "Open hello panel", "surface": "panel"}
-    ]
-  },
-  "release_url": "https://github.com/your-name/hello-serein/releases/download/v1.0.0/hello-serein.serein-extension",
-  "sha256": "64-lowercase-hexadecimal-digits",
-  "download_bytes": 12345,
-  "source_commit": "full-source-commit",
-  "description": "A short explanation of what the plugin does."
-}
-```
-
-The catalog manifest must match the manifest inside the package. `release_url` must use HTTPS. Descriptions may contain at most 256 characters and 1,024 UTF-8 bytes, without control characters.
-
-To include a preview, add:
+Catalog entries may include a short `description` (at most 256 characters and
+1,024 UTF-8 bytes, without control characters) and a `preview` object:
 
 ```json
 {
   "preview": {
-    "url": "https://github.com/your-name/hello-serein/releases/download/v1.0.0/preview.png",
-    "sha256": "64-lowercase-hexadecimal-digits",
-    "download_bytes": 54321
+    "url": "https://example.org/releases/v1/preview.png",
+    "sha256": "<64 hexadecimal SHA-256 digits>",
+    "download_bytes": 12345
   }
 }
 ```
 
-## 5. Open the pull request
+Use an original or licensed PNG/JPEG screenshot showing the theme or plugin in
+use. Pin its URL to an immutable release or source commit, then record the exact
+file size and digest. Prefer a 16:9 image; the shop preserves its aspect ratio.
+Offline demo theme fixtures show palette thumbnails using their actual colors. Clicking a demo
+or installed theme thumbnail previews its full appearance in the normal app, with
+Back to themes and Customize actions. Demo themes can be customized without installing
+them first; saving creates an editable local copy and preserves the original package.
+Remote themes download only when installed; installed themes can be previewed or
+customized through the existing flow. Normal builds embed no extension or theme packages.
+Editor-created themes may embed a separate local card cover; it replaces the palette
+illustration and is center-cropped to 16:9. It is not a catalog preview URL and does
+not change the conversation background.
+The protector shows a deleted-row illustration. Other entries without an image
+remain valid and show a built-in illustration.
+Previews describe the listed version, including when an installed version has
+an update available; they are creator-provided, not proof of compatibility.
 
-Use a title such as `feat(extensions): list hello-serein 1.0.0`. In the description include:
-
-- Source repository and exact source commit
-- Build and packaging commands
-- Release artifact URL, SHA-256, and exact byte count
-- Requested capabilities and why each is needed
-- License and asset provenance
-- Offline import/test results and supported Serein version
-- Preview provenance when supplied
-
-Maintainers review the source-to-artifact relationship, manifest, capabilities, license, bounds, and behavior. A catalog checksum identifies reviewed bytes; it is not a signature or a guarantee that code has no bugs.
-
-The entry becomes available only after the catalog pull request merges. Every update needs a new version, artifact, source commit, hash, review, and explicit user update consent.
+Only visible shop cards request previews. Images use the credential-free,
+public-IP-pinned HTTPS downloader with a five-second deadline and must match their
+own hash and byte count. Preview loading does not block shop actions; an action
+cancels preview-only work before starting.
+Decoding runs on the existing cancellable worker: at most 256 KiB compressed,
+4,096 pixels per edge, 4,194,304 source pixels, and 32 MiB decoder allocation
+budget. Only a static image is decoded; thumbnails shrink to at most 640 x 360.
+Missing, invalid or unavailable images fall back without blocking installation.
+The UI retains at most eight thumbnails (at most 7,372,800 RGBA bytes), clears
+changed-image metadata and releases them with its extension runtime state.
+There is no preview disk cache, telemetry, new dependency, or plugin permission.

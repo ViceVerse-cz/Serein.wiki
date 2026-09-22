@@ -1,44 +1,24 @@
-# Create plugins and themes for Serein
+> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
+> Source: [Serein `3b4df5f96b11`](https://github.com/ViceVerse-cz/Serein/tree/3b4df5f96b1123f1d79fee8ac7ae71679491ce82).
 
-Serein supports local, opt-in **plugins** and **themes** for its native desktop client.
+# Serein extension SDK
 
-- A **plugin** is a sandboxed WebAssembly module. It can add native panels, message or composer tools, bounded local settings, and app-wide appearance overrides after the user grants the requested capabilities.
-- A **theme** is a declarative JSON package. It can change supported colors, gradients, typography, spacing, control heights, and corner radii without running code.
+Build local, opt-in Wasm plugins and declarative themes for the native client. Start with an offline example and request only the capabilities your plugin needs.
 
-Creators keep their source and license in their own public Git repository. Serein never clones that repository or runs its scripts on a user's computer. Users install a versioned `.serein-extension` artifact whose exact bytes are pinned in Serein's reviewed community catalog.
+## Creator guides
 
-## Choose a path
+- [Create a plugin](Creating-a-Plugin)
+- [Create a theme](Creating-a-Theme)
+- [Test and package](Testing-and-Packaging)
+- [Publish to the community catalog](Publishing-to-the-Community-Catalog)
+- [API and security reference](API-and-Security-Reference)
+- [Capability reference](API-and-Security-Reference#capability-reference)
 
-| I want to… | Start here |
-| --- | --- |
-| Add a native tool or settings panel | [Create a plugin](Creating-a-Plugin) |
-| Change the app's appearance | [Create a theme](Creating-a-Theme) |
-| Test a package locally | [Test and package](Testing-and-Packaging) |
-| List a finished extension in Serein | [Publish to the community catalog](Publishing-to-the-Community-Catalog) |
+## Examples and source
 
-## What you need
+- [Rust SDK and complete example plugins](https://github.com/ViceVerse-cz/Serein/tree/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions)
+- [Versioned SDK authoring guide](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions/README.md)
+- [Extension host contract](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/docs/extensions.md)
+- [Theme schema](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/docs/theme-api.md)
 
-For plugins:
-
-- Git and a public Git repository for your source and license
-- Rust with the `wasm32-unknown-unknown` target
-- Python 3 for Serein's small author-side packaging script
-- A local Serein source checkout for offline testing
-
-For themes, a text editor and Serein are enough. Git and a public repository are required when you publish to the catalog.
-
-## How publishing works
-
-1. Build and import the package locally. Importing does not grant capabilities or execute it.
-2. Publish the exact `.serein-extension` file as a versioned release artifact in your repository.
-3. Record its source commit, HTTPS release URL, exact byte size, and SHA-256 digest.
-4. Submit those values in a pull request to [`extensions/catalog.json`](https://github.com/ViceVerse-cz/Serein/blob/main/extensions/catalog.json).
-5. Maintainers review the source, artifact, capabilities, and license. Updates require the same review and renewed user consent.
-
-The catalog is free. There are no automatic updates or background catalog refreshes. Disabling a plugin unloads it and removes Serein's downloaded package and plugin data.
-
-## Security model
-
-Plugins do not receive network, filesystem, process, credential, microphone, camera, or direct Discord access. They run on demand in a bounded WebAssembly sandbox without WASI or host imports. A theme never executes code.
-
-Read [API and security reference](API-and-Security-Reference) before requesting capabilities or storing data.
+Plugins cannot call Discord, send messages, access credentials, open files or use the network. A supporting host and explicit user grants are required for each capability.
