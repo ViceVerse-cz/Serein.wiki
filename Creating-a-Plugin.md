@@ -1,5 +1,5 @@
 > **Preview SDK — [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `ddb580e52b78`](https://github.com/ViceVerse-cz/Serein/tree/ddb580e52b78c09675aa51b44bba1bdcd5f73813).
+> Source: [Serein `3d94c76228d9`](https://github.com/ViceVerse-cz/Serein/tree/3d94c76228d9f2918fa8d22e78f40233ae4f90dc).
 
 # Build your first Serein plugin
 
@@ -28,10 +28,10 @@ may not be available in a released build.
 
 | Example | What it demonstrates |
 | --- | --- |
-| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/ddb580e52b78c09675aa51b44bba1bdcd5f73813/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
-| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/ddb580e52b78c09675aa51b44bba1bdcd5f73813/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
-| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/ddb580e52b78c09675aa51b44bba1bdcd5f73813/examples/extensions/message-delete-protector/src/lib.rs) | Compatibility activation plugin; retention is built in |
-| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/ddb580e52b78c09675aa51b44bba1bdcd5f73813/examples/extensions/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment mode |
+| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/3d94c76228d9f2918fa8d22e78f40233ae4f90dc/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
+| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/3d94c76228d9f2918fa8d22e78f40233ae4f90dc/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
+| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/3d94c76228d9f2918fa8d22e78f40233ae4f90dc/examples/extensions/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
+| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/3d94c76228d9f2918fa8d22e78f40233ae4f90dc/examples/extensions/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment mode |
 
 For this tutorial, use `app-toolbox/` in a development copy. Keep its `Cargo.toml`,
 and replace `manifest.json` and `src/lib.rs` with the examples below. The Cargo
@@ -214,8 +214,8 @@ cargo doc --manifest-path examples/extensions/Cargo.toml --locked -p serein-exte
 
 ## Reactive message plugins
 
-Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/ddb580e52b78c09675aa51b44bba1bdcd5f73813/examples/extensions/message-counter/manifest.json) and
-[handler](https://github.com/ViceVerse-cz/Serein/blob/ddb580e52b78c09675aa51b44bba1bdcd5f73813/examples/extensions/message-counter/src/lib.rs), then read the
+Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/3d94c76228d9f2918fa8d22e78f40233ae4f90dc/examples/extensions/message-counter/manifest.json) and
+[handler](https://github.com/ViceVerse-cz/Serein/blob/3d94c76228d9f2918fa8d22e78f40233ae4f90dc/examples/extensions/message-counter/src/lib.rs), then read the
 [message event fields](SDK-Inputs-and-Events#message-event-fields).
 Declare `message_events` and a `message_event` action, match the kind, and handle
 partial updates. Saving state requires a separate `storage` grant.
@@ -229,7 +229,7 @@ action to display saved results.
 The [app data reference](SDK-App-Data#app-data) explains
 every snapshot field, including unavailable and partial data.
 [Outputs and actions](SDK-Outputs-and-Actions#outputs-and-host-actions)
-explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/ddb580e52b78c09675aa51b44bba1bdcd5f73813/examples/extensions/app-toolbox/src/lib.rs)
+explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/3d94c76228d9f2918fa8d22e78f40233ae4f90dc/examples/extensions/app-toolbox/src/lib.rs)
 demonstrates loaded account profiles, joined servers, selected-channel details
 and all 11 host action types. Its passive observer requests `data_events` along
 with `app_events` and the relevant read grants; it stores no event counts or
@@ -242,13 +242,13 @@ and [Panels and storage](SDK-Panels-and-Storage#panels-and-storage).
 
 ## Activation examples
 
-[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/ddb580e52b78c09675aa51b44bba1bdcd5f73813/examples/extensions/message-delete-protector/src/lib.rs) is an example
-activation plugin. Deleted loaded messages stay in bounded session memory
-without an extension. The host highlights deleted text and offers local controls
-without calling Discord. The compatibility output `preserve_deleted_messages`
-does not change retention. Deleted bodies are never supplied to this plugin,
-written to disk, or recovered from before they were loaded. Logout, permission
-revocation and timeline eviction release retained content.
+[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/3d94c76228d9f2918fa8d22e78f40233ae4f90dc/examples/extensions/message-delete-protector/src/lib.rs) is an opt-in
+activation plugin. Successful activation with the `deleted_messages` grant keeps
+loaded deleted messages in bounded session memory while enabled. No-op activation
+works; `preserve_deleted_messages` is a compatibility field. The host highlights
+retained text and offers local controls without calling Discord. Deleted bodies
+are never supplied to this plugin, written to disk, or recovered from before they
+were loaded. Disable, logout, permission revocation and eviction release them.
 
 Emoji & Sticker Images requests `image_sharing` and returns `image_sharing: true`
 from activation. Selecting artwork authorizes an immediate image send after
