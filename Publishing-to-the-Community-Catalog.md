@@ -1,5 +1,5 @@
 > **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `3b4df5f96b11`](https://github.com/ViceVerse-cz/Serein/tree/3b4df5f96b1123f1d79fee8ac7ae71679491ce82).
+> Source: [Serein `e1a403b17c47`](https://github.com/ViceVerse-cz/Serein/tree/e1a403b17c472ed6d5ce2b5060d804ec998cba18).
 
 # Publish to the community catalog
 
@@ -7,12 +7,12 @@
 
 1. Keep source and license in a public Git repository. Use the standalone Rust
    example under `examples/extensions/message-delete-protector` and its small SDK.
-   The [SDK authoring guide](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions/README.md#test-and-develop-locally)
+   The [SDK authoring guide](Creating-a-Plugin#test-and-develop-locally)
    covers native handler tests, typed panel values and JSON storage helpers; the v1
    exports and existing plugin source remain compatible. For reactive plugins,
-   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions/message-counter/src/lib.rs) and the
-   [message-event guide](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions/README.md#reactive-message-plugins).
-   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
+   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/e1a403b17c472ed6d5ce2b5060d804ec998cba18/examples/extensions/message-counter/src/lib.rs) and the
+   [message-event guide](Creating-a-Plugin#reactive-message-plugins).
+   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/e1a403b17c472ed6d5ce2b5060d804ec998cba18/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
    snapshots and user-confirmed host actions.
 2. Build a Wasm module implementing the version 1 ABI documented by the starter.
    No native binary, installer, Git hook or build script runs on an end user's

@@ -1,0 +1,190 @@
+> **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
+> Source: [Serein `e1a403b17c47`](https://github.com/ViceVerse-cz/Serein/tree/e1a403b17c472ed6d5ce2b5060d804ec998cba18).
+
+# Invocation and events
+
+An invocation is one call to your handler. The host chooses a declared action,
+collects the data that action is allowed to receive, and starts a fresh Wasm
+instance. Local variables do not survive the call. Use the separately granted
+`storage` field when your plugin needs to remember something.
+
+### Choose an input type
+
+| SDK input | Use it for | How to read the action |
+| --- | --- | --- |
+| `Invocation` | Message tools, composer tools, panels and activation | `input.action` |
+| `EventInvocation` | Those actions plus live message events | `input.invocation.action` |
+| `AppInvocation` | Those actions plus app snapshots and app change events | `input.invocation.action` |
+
+The wrappers keep the original `Invocation` fields unchanged. Their `invocation`
+field is a Rust convenience: JSON stays flat. There is no JSON object named
+`invocation`, and there is no input field named `surface`. Use `action` to route
+the call to the handler for the action ID in your manifest.
+
+### Common input fields
+
+The examples in this table use `i: &Invocation`. For a wrapper, set
+`let i = &input.invocation;` first.
+
+| Wire field | SDK Rust / JSON type | Meaning and when supplied | Reading it |
+| --- | --- | --- | --- |
+| `action` | `String` / string | Required manifest action ID, such as `show` or `format-draft`. It is not the action's display label. | `i.action == "show"` |
+| `selected_message` | `Option<String>` / string or null | Text of the message chosen by the user. Requires `selected_message` and a `message` action. It contains no message ID or author object. | `i.selected_message.as_deref()` |
+| `composer` | `Option<String>` / string or null | The current draft for a `composer` action with the `composer` grant. An empty draft is `Some("")`, not `None`. | `i.composer.as_deref()` |
+| `storage` | `Option<String>` / string or null | The plugin's last saved opaque UTF-8 value for this account. Requires `storage`; absent when nothing has been saved. The worker reloads it before execution. | `i.storage_json::<u64>()` if your plugin stores a JSON number |
+| `values` | `BTreeMap<String, String>` / object of string values | Current form values when a panel button invokes an action. Keys are input element IDs. Initial tool/panel opens normally have an empty map; reactive events always do. | `i.value("name")` or `i.parse_value::<bool>("enabled")` |
+
+`values` holds strings even for typed controls: a checkbox supplies `"true"` or
+`"false"`, a slider supplies a decimal integer string, and a select supplies the
+chosen option string. Missing input and an empty string differ. `parse_value`
+returns `Ok(None)` for missing input, `Ok(Some(value))` for valid input, and `Err`
+for malformed input. Your handler must check any allowed numeric range.
+
+Each value is at most 4 KiB of UTF-8, with at most 64 keys. Storage has a 1 MiB
+disk ceiling, but the whole invocation must fit the smaller 256 KiB serialized
+input limit. JSON escaping and the other fields count toward that limit.
+`storage_json` reports invalid saved JSON as an error; it does not reset it.
+
+A panel button starts a new invocation using its ID as `action`. It receives
+current form values and granted storage, but does not inherit the original
+selected message or draft. App data, when available, is collected again.
+
+This complete handler reads a draft and returns its character count in a panel.
+Declare `count` as a `composer` action and request `composer`. A panel response
+does not need an extra capability.
+
+```rust
+use serein_extension_sdk::{Element, Invocation, Output};
+
+fn handle(input: Invocation) -> Output {
+    if input.action != "count" {
+        return Output::default();
+    }
+    let text = match input.composer.as_deref() {
+        Some(draft) => format!("Your draft has {} characters.", draft.chars().count()),
+        None => "No draft was supplied.".into(),
+    };
+    Output { panel: vec![Element::Text { text }], ..Default::default() }
+}
+
+serein_extension_sdk::export!(handle);
+```
+
+### Additional wrapper fields
+
+These fields are at the top level of the JSON object too. Absent fields decode
+to `None`. New optional fields are omitted by the host when unavailable; the
+common optional fields above may instead be serialized as `null`.
+
+| Wire field | SDK Rust / JSON type | Meaning and when supplied | Reading it |
+| --- | --- | --- | --- |
+| `message_event` | `Option<MessageEvent>` / object or absent | Live message change. Available in `EventInvocation` and `AppInvocation`; requires `message_events` and the `message_event` surface. | `input.message_event.as_ref()` |
+| `app` | `Option<AppSnapshot>` / object or absent | Independently granted [app data](SDK-App-Data#app-data). Available in `AppInvocation`. The desktop supplies snapshots to foreground actions and app events; activation and message events do not currently receive them. | `input.app.as_ref().and_then(\|app\| app.timeline.as_ref())` |
+| `app_event` | `Option<AppEventKind>` / string or absent | Why the host scheduled an app observer. Requires `app_events` and the `app_event` surface. Available in `AppInvocation`. | `input.app_event == Some(AppEventKind::Connection)` |
+
+### Message event fields
+
+Declare at most one action with `surface: "message_event"` and request
+`message_events`. Eligible changes come from the active, accessible conversation
+after the host accepts them into its timeline. Updates and deletes require an
+already-loaded message. History loads, search results and other conversations
+do not generate this event. Ephemeral messages are excluded. An active DM or
+private channel can supply ordinary message text after this grant.
+
+In the following table, `event` is a borrowed `MessageEvent`.
+
+| Wire field | SDK Rust / JSON type | Meaning and when supplied | Reading it |
+| --- | --- | --- | --- |
+| `kind` | `MessageEventKind` / string | Required: `create`, `update` or `delete`. Rust variants are `Create`, `Update`, `Delete`. | `event.kind == MessageEventKind::Create` |
+| `channel_id` | `String` / string | Required ID of the active conversation. | `event.channel_id.as_str()` |
+| `message_id` | `String` / string | Required ID of the affected message. | `event.message_id.as_str()` |
+| `author_id` | `Option<String>` / string or absent | Required for create; may be absent on update; always absent on delete. Missing author means unknown, not the current user. | `event.author_id.as_deref()` |
+| `content` | `Option<String>` / string or absent | Required for create; supplied on update when a text patch is included; always absent on delete. At most 16 KiB of UTF-8. | `event.content.as_deref()` |
+
+An update without `content` says nothing about text. `"content": ""` explicitly
+reports empty text. A delete never contains the deleted text. Message events
+contain no attachments, embeds or raw Gateway payload. Oversized events are
+skipped rather than cut into incomplete text.
+
+This is a complete synthetic update input. It reports an empty text patch, while
+leaving the author unknown:
+
+```json
+{
+  "action": "on-message",
+  "values": {},
+  "message_event": {
+    "kind": "update",
+    "channel_id": "100",
+    "message_id": "200",
+    "content": ""
+  }
+}
+```
+
+Event handlers must leave `panel` and `effects` empty. They cannot replace the
+draft or enable activation-only features. Separately granted `storage` and
+`appearance` remain available. Show information through a separate user-invoked
+panel action.
+
+This handler counts delivered creates and displays the count on `show`. Request
+`message_events` and `storage`; declare `on-message` as `message_event` and
+`show` as `panel`. It saves only a number, not message content or identifiers.
+Invalid saved JSON is preserved instead of silently replaced.
+
+```rust
+use serein_extension_sdk::{Element, EventInvocation, MessageEventKind, Output};
+
+fn handle(input: EventInvocation) -> Output {
+    let count = match input.invocation.storage_json::<u64>() {
+        Ok(value) => value.unwrap_or(0),
+        Err(_) => return Output::default(),
+    };
+    if input.invocation.action == "on-message" {
+        let mut output = Output::default();
+        if input.message_event.as_ref().is_some_and(|event| {
+            event.kind == MessageEventKind::Create
+        }) && output.set_storage_json(&count.saturating_add(1)).is_err() {
+            return Output::default();
+        }
+        return output;
+    }
+    if input.invocation.action == "show" && input.message_event.is_none() {
+        return Output {
+            panel: vec![Element::Text { text: format!("Delivered creates: {count}") }],
+            ..Default::default()
+        };
+    }
+    Output::default()
+}
+
+serein_extension_sdk::export!(handle);
+```
+
+### AppEventKind: why an app observer ran
+
+Declare at most one `app_event` action and request `app_events`. Each call can
+include the snapshot groups permitted by your other grants. `app_events` alone
+does not grant the current user's identity, conversation text or settings.
+
+| JSON value | Rust variant | Meaning |
+| --- | --- | --- |
+| `ready` | `AppEventKind::Ready` | Observation has started for the current plugin/account state, including after enable or observer reset. It can occur more than once. |
+| `navigation` | `AppEventKind::Navigation` | The selected conversation changed, including moving to or from Home. |
+| `connection` | `AppEventKind::Connection` | The app's Gateway connection state changed. It does not describe the voice transport. |
+| `context` | `AppEventKind::Context` | Loaded-data readiness, history/member freshness or access changed. This is not a notification for every message edit, member change or read-state change. |
+| `voice` | `AppEventKind::Voice` | The current call identity, phase, local controls, screen-share state or tracked participants changed. |
+| `settings` | `AppEventKind::Settings` | One of the five exposed local reading preferences changed. |
+
+Treat the event as a reason to inspect the supplied snapshot, not as a complete
+change log. Pending app changes are coalesced per plugin; the snapshot is taken
+when the call is dispatched, so it can reflect several changes. There is no
+periodic timer or persistent plugin process. The [app-data example](SDK-App-Data#app-data) safely
+distinguishes app events from its foreground display action.
+
+Both reactive surfaces have empty `values`, no selected message and no composer.
+They share a queue of at most 32 pending calls and 64 KiB, with at most 10 event
+calls started per second. Overload, account/conversation changes, permission loss
+and disabling can discard work. Delivery is best effort: events may be skipped,
+and duplicate creates are not an exactly-once counting source. All handlers still
+use the usual memory, input/output and execution-fuel limits.

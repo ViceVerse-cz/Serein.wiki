@@ -1,12 +1,12 @@
 > **Preview SDK - [PR #373](https://github.com/ViceVerse-cz/Serein/pull/373), not yet released**
-> Source: [Serein `3b4df5f96b11`](https://github.com/ViceVerse-cz/Serein/tree/3b4df5f96b1123f1d79fee8ac7ae71679491ce82).
+> Source: [Serein `e1a403b17c47`](https://github.com/ViceVerse-cz/Serein/tree/e1a403b17c472ed6d5ce2b5060d804ec998cba18).
 
 # Theme API
 
 A `.serein-extension` theme package contains a version 1 manifest with
 `"kind": "theme"`, empty capabilities/actions, and a `theme` object. There is no
 Wasm module. Import the package from Settings > Themes to try it locally.
-The existing packages in [`extensions`](https://github.com/ViceVerse-cz/Serein/tree/3b4df5f96b1123f1d79fee8ac7ae71679491ce82/extensions) are complete examples.
+The existing packages in [`extensions`](https://github.com/ViceVerse-cz/Serein/tree/e1a403b17c472ed6d5ce2b5060d804ec998cba18/extensions) are complete examples.
 
 Theme package IDs are normalized to ASCII lowercase when parsed, so an imported
 `Golden-Theme` uses the same identity as `golden-theme`. Other ID restrictions
@@ -163,11 +163,13 @@ copies of installed themes, can be edited and saved with their existing ID. Impo
 and catalog themes must be duplicated before saving, so their package is preserved.
 
 ```json
-"background": {
-  "opacity": 100, "fit": "cover", "target": "window",
-  "sections": {
-    "top_bar": 85, "server_list": 85, "channel_list": 85,
-    "message_list": 75, "member_list": 85, "composer": 90
+{
+  "background": {
+    "opacity": 100, "fit": "cover", "target": "window",
+    "sections": {
+      "top_bar": 85, "server_list": 85, "channel_list": 85,
+      "message_list": 75, "member_list": 85, "composer": 90
+    }
   }
 }
 ```
