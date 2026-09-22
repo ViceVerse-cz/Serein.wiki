@@ -1,7 +1,15 @@
-> **Preview SDK - PR #402, not yet released**
-> Source: [Serein `e761bf0c2fdf`](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d).
+> **Preview SDK - PR #405, not yet released**
+> Source: [Serein `3fc95bbb264d`](https://github.com/ViceVerse-cz/Serein/tree/3fc95bbb264dcb80c63f71288f1e79311b996baf).
 
 # Settings
+
+**On this page**
+
+- [LocalSettingsSnapshot: reading preferences](#localsettingssnapshot-reading-preferences)
+- [NotificationSettingsSnapshot: device-local notifications](#notificationsettingssnapshot-device-local-notifications)
+- [AudioSettingsSnapshot: device audio](#audiosettingssnapshot-device-audio)
+- [OwnPresenceSnapshot: your status and activity preference](#ownpresencesnapshot-your-status-and-activity-preference)
+
 
 ### LocalSettingsSnapshot: reading preferences
 
@@ -56,3 +64,63 @@ A snapshot is not proof that the latest change has reached disk. The `settings`
 app event invalidates both reading and notification snapshots; declare `app_events`
 to observe it and retain the respective grant to receive each group. Older hosts
 reject manifests requesting the new capability before executing a handler.
+
+### AudioSettingsSnapshot: device audio
+
+The `audio_settings` grant allows reading these device preferences and proposing
+changes through `AppAction::SetAudioSettings`. No device enumeration, microphone
+test or raw audio is exposed. Fields describe the **effective** processing preset;
+editing a processing field switches to Custom through the native settings path.
+
+| Wire field | Rust / JSON type | Meaning |
+| --- | --- | --- |
+| `input_percent`, `output_percent` | `u16` / integer | Input/output gain, 0 through 200. |
+| `push_to_talk` | `bool` / boolean | Whether push to talk is enabled. |
+| `input_profile` | `String` / string | `voice_isolation`, `studio`, or `custom`. |
+| `suppression` | `String` / string | `off`, `rnnoise`, or `webrtc`. |
+| `suppression_level` | `u8` / integer | Suppression strength, 0 through 3. |
+| `echo_cancellation`, `automatic_gain` | `bool` / boolean | Effective processing options. |
+| `sensitivity_db` | `Option<i16>` / integer or null | Threshold from -80 through 0 dBFS; null means open microphone. |
+
+Read `input.app.as_ref().and_then(|app| app.audio_settings.as_ref())` before
+accessing the fields. The group is absent on an older host or without its grant;
+an absent group does not imply default audio settings. Changes invalidate the
+existing `settings` app event when subscribed with `app_events`.
+
+### OwnPresenceSnapshot: your status and activity preference
+
+The `account_control` grant allows reading this group and proposing own-account
+changes. This is the current local choice, not proof that Discord has accepted
+or publicly displayed it. It contains no detected process names or activity list.
+
+| Wire field | Rust / JSON type | Meaning |
+| --- | --- | --- |
+| `status` | `String` / string | `online`, `idle`, `dnd`, or `invisible`. |
+| `custom_status` | `String` / string | Your status text, at most 128 characters/512 UTF-8 bytes; empty means none. |
+| `expires_at_ms` | `Option<u64>` / integer or absent | Local Unix expiry in milliseconds; absent means no expiry. |
+| `share_game_activity` | `bool` / boolean | Whether local detected-game activity sharing is enabled. This is separate from the server-side account setting. |
+
+Read `input.app.as_ref().and_then(|app| app.own_presence.as_ref())`. As with
+audio settings, this optional group is absent without its grant or on older
+hosts. Local changes invalidate the existing `settings` event; no new background
+write surface is introduced.
+
+This complete synthetic input shows both groups:
+
+```json
+{
+  "action": "show",
+  "app": {
+    "audio_settings": {
+      "input_percent": 100, "output_percent": 100, "push_to_talk": false,
+      "input_profile": "voice_isolation", "suppression": "rnnoise",
+      "suppression_level": 2, "echo_cancellation": true,
+      "automatic_gain": true, "sensitivity_db": -55
+    },
+    "own_presence": {
+      "status": "online", "custom_status": "Reviewing a release",
+      "share_game_activity": false
+    }
+  }
+}
+```

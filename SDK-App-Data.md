@@ -1,5 +1,5 @@
-> **Preview SDK - PR #402, not yet released**
-> Source: [Serein `e761bf0c2fdf`](https://github.com/ViceVerse-cz/Serein/tree/e761bf0c2fdf1533a43ed3774771ca65c7fba19d).
+> **Preview SDK - PR #405, not yet released**
+> Source: [Serein `3fc95bbb264d`](https://github.com/ViceVerse-cz/Serein/tree/3fc95bbb264dcb80c63f71288f1e79311b996baf).
 
 # App data
 
@@ -16,7 +16,7 @@ unavailable, disconnected, inaccessible or not fresh enough.
 | [Messages](SDK-Messages) | Loaded messages, embeds, attachments, pins and typing |
 | [Members and roles](SDK-Members-and-Roles) | Loaded members, role labels and known presence |
 | [Voice and read state](SDK-Voice-and-Read-State) | Current call, unread state and mention counts |
-| [Settings](SDK-Settings) | Reading preferences, sounds and notification options |
+| [Settings](SDK-Settings) | Reading preferences, notifications, audio and own status |
 
 ### IDs, absence and partial data
 
@@ -76,6 +76,8 @@ For the examples below, `app` is a borrowed `AppSnapshot`. Each field is an
 | `read_state` | [`Option<ReadSnapshot>`](SDK-Voice-and-Read-State#readsnapshot-unread-and-mentions) | `read_state`; selected-channel summary. The group can exist with no channel and unknown unread state. | `app.read_state.as_ref()` |
 | `settings` | [`Option<LocalSettingsSnapshot>`](SDK-Settings#localsettingssnapshot-reading-preferences) | `local_settings`; current local reading/layout preferences. | `app.settings.as_ref()` |
 | `notification_settings` | [`Option<NotificationSettingsSnapshot>`](SDK-Settings#notificationsettingssnapshot-device-local-notifications) | `notification_settings`; device-local notification preferences, absent without the grant or on older hosts. | `app.notification_settings.as_ref()` |
+| `audio_settings` | [`Option<AudioSettingsSnapshot>`](SDK-Settings#audiosettingssnapshot-device-audio) | `audio_settings`; local gain and effective input processing. Absent without the grant or on older hosts. | `app.audio_settings.as_ref()` |
+| `own_presence` | [`Option<OwnPresenceSnapshot>`](SDK-Settings#ownpresencesnapshot-your-status-and-activity-preference) | `account_control`; your local status and activity-sharing preference. Absent without the grant or on older hosts. | `app.own_presence.as_ref()` |
 
 On disconnect, the collector omits account profile, guilds, channel details,
 channel directory, timeline, message details, relationships, channel metadata,
@@ -192,6 +194,12 @@ serein_extension_sdk::export!(handle);
 
 <a id="notificationsettingssnapshot-device-local-notifications"></a>
 - [NotificationSettingsSnapshot: device-local notifications](SDK-Settings#notificationsettingssnapshot-device-local-notifications)
+
+<a id="audiosettingssnapshot-device-audio"></a>
+- [AudioSettingsSnapshot: device audio](SDK-Settings#audiosettingssnapshot-device-audio)
+
+<a id="ownpresencesnapshot-your-status-and-activity-preference"></a>
+- [OwnPresenceSnapshot: your status and activity preference](SDK-Settings#ownpresencesnapshot-your-status-and-activity-preference)
 
 <a id="localsettingssnapshot-five-reading-preferences"></a>
 
