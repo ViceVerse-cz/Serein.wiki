@@ -1,5 +1,5 @@
 > **Preview SDK — PR #411, not yet released**
-> Source: [Serein `4be045804733`](https://github.com/ViceVerse-cz/Serein/tree/4be0458047330c9a36855b8da2257b53cc73292d).
+> Source: [Serein `26372448344a`](https://github.com/ViceVerse-cz/Serein/tree/26372448344a32cfc4785dd8d35f592628fc2fee).
 
 # Outputs and host actions
 
@@ -304,7 +304,7 @@ permissions, loaded details and pending-operation checks apply again at Apply.
 {"effects":[{"type":"app_action","action":{"type":"create_thread","channel_id":"20","name":"Release discussion","message_id":"200"}}]}
 ```
 
-The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/4be0458047330c9a36855b8da2257b53cc73292d/examples/extensions/app-actions/src/lib.rs)
+The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/26372448344a32cfc4785dd8d35f592628fc2fee/examples/extensions/app-actions/src/lib.rs)
 provides a complete native form, handler and manifest for these operations.
 It checks that its form's conversation still matches the current snapshot;
 Serein independently validates the resulting proposal.
