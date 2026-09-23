@@ -1,5 +1,5 @@
 > **Preview SDK — PR #405, not yet released**
-> Source: [Serein `84eda33688a7`](https://github.com/ViceVerse-cz/Serein/tree/84eda33688a7c188c2dfa0f6a53571d8cd4f33f6).
+> Source: [Serein `3e8ad7212c36`](https://github.com/ViceVerse-cz/Serein/tree/3e8ad7212c36a4393adac08a0f38c02187e516cc).
 
 # Publish to the community catalog
 
@@ -10,9 +10,9 @@
    The [SDK authoring guide](Creating-a-Plugin#test-and-develop-locally)
    covers native handler tests, typed panel values and JSON storage helpers; the v1
    exports and existing plugin source remain compatible. For reactive plugins,
-   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/84eda33688a7c188c2dfa0f6a53571d8cd4f33f6/examples/extensions/message-counter/src/lib.rs) and the
+   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/3e8ad7212c36a4393adac08a0f38c02187e516cc/examples/extensions/message-counter/src/lib.rs) and the
    [message-event guide](Creating-a-Plugin#reactive-message-plugins).
-   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/84eda33688a7c188c2dfa0f6a53571d8cd4f33f6/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
+   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/3e8ad7212c36a4393adac08a0f38c02187e516cc/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
    snapshots and user-confirmed host actions.
 2. Build a Wasm module implementing the version 1 ABI documented by the starter.
    No native binary, installer, Git hook or build script runs on an end user's
