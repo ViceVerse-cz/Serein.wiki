@@ -1,5 +1,5 @@
-> **Preview SDK — PR #405, not yet released**
-> Source: [Serein `3e8ad7212c36`](https://github.com/ViceVerse-cz/Serein/tree/3e8ad7212c36a4393adac08a0f38c02187e516cc).
+> **Preview SDK — PR #411, not yet released**
+> Source: [Serein `4be045804733`](https://github.com/ViceVerse-cz/Serein/tree/4be0458047330c9a36855b8da2257b53cc73292d).
 
 # Invocation and events
 
@@ -25,6 +25,7 @@ instance. Local variables do not survive the call. Use the separately granted
 | `Invocation` | Message tools, composer tools, panels and activation | `input.action` |
 | `EventInvocation` | Those actions plus live message events | `input.invocation.action` |
 | `AppInvocation` | Those actions plus app snapshots and app change events | `input.invocation.action` |
+| `ExtendedAppInvocation` | `AppInvocation` plus queries, account settings, folders and tracked action results | `input.invocation.invocation.action` |
 
 The wrappers keep the original `Invocation` fields unchanged. Their `invocation`
 field is a Rust convenience: JSON stays flat. There is no JSON object named
@@ -92,6 +93,10 @@ common optional fields above may instead be serialized as `null`.
 | `message_event` | `Option<MessageEvent>` / object or absent | Live message change. Available in `EventInvocation` and `AppInvocation`; requires `message_events` and the `message_event` surface. | `input.message_event.as_ref()` |
 | `app` | `Option<AppSnapshot>` / object or absent | Independently granted [app data](SDK-App-Data#app-data). Available in `AppInvocation`. The desktop supplies snapshots to foreground actions and app events; activation and message events do not currently receive them. | `input.app.as_ref().and_then(\|app\| app.timeline.as_ref())` |
 | `app_event` | `Option<AppEventKind>` / string or absent | Why the host scheduled an app observer. Requires `app_events` and the `app_event` surface. Available in `AppInvocation`. | `input.app_event == Some(AppEventKind::Connection)` |
+| `queries` | `Option<QuerySnapshot>` / object or absent | Latest bounded native query state; requires `data_queries`. Available through `ExtendedAppInvocation`. | `input.queries.as_ref().and_then(\|q\| q.profile.as_ref())` |
+| `messaging_settings` | `Option<MessagingSettingsSnapshot>` / object or absent | Loaded account messaging privacy preferences; requires `messaging_settings`. | `input.messaging_settings.as_ref()` |
+| `guild_folders` | `Option<GuildFoldersSnapshot>` / object or absent | Loaded versioned server-folder layout; requires `guild_folders`. | `input.guild_folders.as_ref()` |
+| `action_result` | `Option<ActionResult>` / object or absent | Apply admission result for `tracked_app_action`; requires `action_feedback`. | `input.action_result.as_ref()` |
 
 ### HostInfo: discover supported names
 
@@ -105,7 +110,7 @@ can be inspected without decoding a newer capability/event enum.
 | --- | --- | --- | --- |
 | `api_version` | `u32` / integer | Current buffer/JSON ABI version, `1`. | `host.api_version` |
 | `sdk_revision` | `u32` / integer | Current discovery schema revision, `1`; not a release or protocol compatibility claim. | `host.sdk_revision` |
-| `capabilities` | `Vec<String>` / array of strings | Host-supported capability names (47 currently), not this plugin's granted capabilities. | `host.supports("forum_data")` |
+| `capabilities` | `Vec<String>` / array of strings | Host-supported capability names (51 currently), not this plugin's granted capabilities. | `host.supports("forum_data")` |
 | `app_events` | `Vec<String>` / array of strings | Host-supported app-event names (21 currently), not an event subscription or delivery guarantee. | `host.supports_event("typing")` |
 
 A supported capability still needs to be declared and explicitly granted. Older
@@ -139,6 +144,10 @@ account snapshot or grant-dependent data:
       "role_control",
       "moderation_control",
       "media_control",
+      "action_feedback",
+      "data_queries",
+      "messaging_settings",
+      "guild_folders",
       "message_content",
       "forum_data",
       "conversation_activity",

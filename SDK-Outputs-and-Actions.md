@@ -1,5 +1,5 @@
-> **Preview SDK — PR #405, not yet released**
-> Source: [Serein `3e8ad7212c36`](https://github.com/ViceVerse-cz/Serein/tree/3e8ad7212c36a4393adac08a0f38c02187e516cc).
+> **Preview SDK — PR #411, not yet released**
+> Source: [Serein `4be045804733`](https://github.com/ViceVerse-cz/Serein/tree/4be0458047330c9a36855b8da2257b53cc73292d).
 
 # Outputs and host actions
 
@@ -11,6 +11,8 @@
 - [Rules for every host action](#rules-for-every-host-action)
 - [HostEffect index](#hosteffect-index)
 - [App actions](#app-actions)
+  - [Queries and native editors](#queries-and-native-editors)
+  - [Tracked actions](#tracked-actions)
   - [Messages and read markers](#messages-and-read-markers)
   - [Threads and forum posts](#threads-and-forum-posts)
   - [Channels, conversations and servers](#channels-conversations-and-servers)
@@ -169,6 +171,7 @@ Follow an operation for its fields, example and additional checks.
 | `set_local_settings` | `local_settings` | [Change reading preferences](SDK-Outputs-and-Actions#change-local-reading-settings) |
 | `set_notification_settings` | `notification_settings` | [Change device notifications](SDK-Outputs-and-Actions#change-device-local-notification-settings) |
 | `app_action` | Depends on nested action | [Messages, threads, accounts and media](SDK-Outputs-and-Actions#app-actions) |
+| `tracked_app_action` | Nested action grant plus `action_feedback` | [Receive Apply admission results](SDK-Outputs-and-Actions#tracked-actions) |
 
 ### App actions
 
@@ -180,6 +183,47 @@ Read-only grants never authorize writes. Most action grants do not disclose data
 `audio_settings` also exposes current audio preferences. Other snapshot groups
 still require their respective read grants.
 All operations retain the one-proposal, foreground-only, 8 KiB limit and **Apply**.
+
+#### Queries and native editors
+
+These actions expose existing native paths. Query actions require `data_queries`;
+their latest bounded result appears in `ExtendedAppInvocation.queries` on the
+app-event handler. Settings and folders use their same-named capability.
+
+| Nested `type` / Rust variant | Fields | Grant and effect |
+| --- | --- | --- |
+| `request_message_search` / `RequestMessageSearch` | `query`; optional `before_id` | `data_queries`; search the selected readable conversation. |
+| `request_pins` / `RequestPins` | optional `before` cursor | `data_queries`; load the selected conversation's pins. |
+| `request_archives` / `RequestArchives` | `parent_id`, `kind`; optional `before` | `data_queries`; load public, private or joined-private archived threads. |
+| `request_member_search` / `RequestMemberSearch` | `channel_id`, `query` | `data_queries`; search members in the selected server channel. |
+| `request_profile` / `RequestProfile` | `user_id`; optional `guild_id` | `data_queries`; load a bounded profile for the current user, a friend or a user known in the selected conversation. |
+| `request_gifs` / `RequestGifs` | optional `query` | `data_queries`; load GIF categories or search results. |
+| `set_messaging_settings` / `SetMessagingSettings` | typed `change` | `messaging_settings`; update one loaded account privacy preference. |
+| `set_guild_folders` / `SetGuildFolders` | `base_version`; complete `folders` array | `guild_folders`; replace the loaded folder layout only if `base_version` still matches the snapshot. |
+| `open_join_server` / `OpenJoinServer` | `invite` | `server_control`; open the native invite review/CAPTCHA flow. |
+| `send_server_invite` / `SendServerInvite` | `guild_id`, `user_id` | `server_control`; send a server invite to a loaded friend. |
+| `open_server_admin` / `OpenServerAdmin` | `guild_id`, `page` | `server_control`; open `emoji`, `members`, `roles`, `invites` or `audit_log`. |
+| `open_group_editor` / `OpenGroupEditor` | `channel_id` | `channel_control`; open the native group-DM editor. |
+
+Query cursors are opaque strings. Reuse only the cursor from the current matching
+snapshot; stale or cross-query cursors are rejected. Integrations, webhooks and
+slash commands are deliberately absent.
+
+#### Tracked actions
+
+`HostEffect::TrackedAppAction` has `request_id` plus the same nested `action` as
+`app_action`. It additionally requires `action_feedback`, `app_events` and one
+`app_event` action. Decode that handler as `ExtendedAppInvocation` and inspect
+`action_result`:
+
+```json
+{"effects":[{"type":"tracked_app_action","request_id":"save-42","action":{"type":"set_activity_sharing","enabled":false}}]}
+```
+
+The result status is `accepted` or `rejected`; its code is `accepted`,
+`context_changed`, `unavailable`, `invalid`, `denied` or `failed`. This reports
+whether Apply entered the native path. A queued network operation can still fail
+later through the app's ordinary status UI.
 
 For example, a handler with `message_send` can propose:
 
@@ -260,14 +304,14 @@ permissions, loaded details and pending-operation checks apply again at Apply.
 {"effects":[{"type":"app_action","action":{"type":"create_thread","channel_id":"20","name":"Release discussion","message_id":"200"}}]}
 ```
 
-The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/3e8ad7212c36a4393adac08a0f38c02187e516cc/examples/extensions/app-actions/src/lib.rs)
+The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/4be0458047330c9a36855b8da2257b53cc73292d/examples/extensions/app-actions/src/lib.rs)
 provides a complete native form, handler and manifest for these operations.
 It checks that its form's conversation still matches the current snapshot;
 Serein independently validates the resulting proposal.
 
 #### Channels, conversations and servers
 
-> **Preview SDK — PR #405, not yet released.**
+> **Preview SDK — PR #411, not yet released.**
 
 These operations reuse Serein's native channel, group, DM and server admission
 paths. `channel_control` covers channel administration and conversation-local
@@ -340,7 +384,7 @@ or bytes.
 
 #### Roles and moderation
 
-> **Preview SDK — PR #405, not yet released.**
+> **Preview SDK — PR #411, not yet released.**
 
 Role changes require `role_control`; member changes require
 `moderation_control`. All operations run through the native server-admin queue,

@@ -1,13 +1,9 @@
-> **Preview SDK — PR #405, not yet released**
-> Source: [Serein `3e8ad7212c36`](https://github.com/ViceVerse-cz/Serein/tree/3e8ad7212c36a4393adac08a0f38c02187e516cc).
+> **Preview SDK — PR #411, not yet released**
+> Source: [Serein `4be045804733`](https://github.com/ViceVerse-cz/Serein/tree/4be0458047330c9a36855b8da2257b53cc73292d).
 
 # App data
 
-Read app data through `AppInvocation.app`. The host copies only bounded,
-already-loaded state. Reading a group does not fetch history, discover guild
-members, join a call or issue a network request. Each group requires its own
-capability. A group may still be absent after consent because its data is
-unavailable, disconnected, inaccessible or not fresh enough.
+
 
 | Resource | Fields |
 | --- | --- |
@@ -17,6 +13,64 @@ unavailable, disconnected, inaccessible or not fresh enough.
 | [Members and roles](SDK-Members-and-Roles) | Loaded members, role labels and known presence |
 | [Voice and read state](SDK-Voice-and-Read-State) | Current call, unread state and mention counts |
 | [Settings](SDK-Settings) | Reading preferences, notifications, audio and own status |
+
+### Extended query and account snapshots
+
+`ExtendedAppInvocation` flattens `AppInvocation` and adds four optional top-level
+fields. This keeps existing struct literals and handlers source-compatible.
+
+`queries` is capped at 48 KiB and 25 rows per group. Its optional groups are:
+
+| Group | Contents |
+| --- | --- |
+| `messages` | Channel, pin/search mode, query, loading/error, total/partial, opaque next cursor and bounded message ID/author/excerpt rows. |
+| `archives` | Parent, public/private/joined-private kind, loading/error, thread summaries and opaque next cursor. |
+| `members` | Channel/query, loading/error, bounded user/nickname/role rows and truncation. |
+| `profile` | Requested user/server, loading/error and a bounded profile with bio, pronouns, nickname, roles and `limited`. |
+| `gifs` | Optional query, loading/error, bounded HTTPS result metadata, categories and truncation. No GIF bytes enter Wasm. |
+
+`messaging_settings` exposes only the loaded account preference snapshot. Each
+guild-ID array exposes at most 1,024 of the native model's sorted IDs and sets
+`truncated` when either list is longer. `guild_folders`
+contains the complete loaded layout and service version, bounded to 200 folders,
+200 unique server IDs and 16 KiB of native heap data. Missing fields mean the
+capability was not granted, the native data is not loaded, or lower-priority
+extended data was omitted to keep the complete invocation below its 256 KiB ABI
+limit. Query results are retained ahead of settings and folder snapshots.
+
+`action_result` has the plugin-supplied `request_id`, an `accepted`/`rejected`
+status and a stable result code. It is present only for the matching app-event call
+after a tracked action is applied. It describes native admission, not later network
+completion.
+
+This complete app-event handler reads the extended wrapper while remaining passive:
+
+```rust
+use serein_extension_sdk::{AppOutput, ExtendedAppInvocation};
+
+fn handle(input: ExtendedAppInvocation) -> AppOutput {
+    if let Some(result) = input.action_result {
+        // Save or display the stable request_id/status/code on a later foreground call.
+        let _ = (result.request_id, result.status, result.code);
+    }
+    if let Some(profile) = input.queries.and_then(|queries| queries.profile) {
+        let _ = (profile.user_id, profile.loading, profile.data);
+    }
+    AppOutput::default()
+}
+
+serein_extension_sdk::export!(handle);
+```
+
+Declare the handler action with surface `app_event`. Request `app_events` plus only
+the extended capabilities it reads. Event handlers cannot open panels or return
+host effects.
+
+Read app data through `AppInvocation.app`. The host copies only bounded,
+already-loaded state. Reading a group does not fetch history, discover guild
+members, join a call or issue a network request. Each group requires its own
+capability. A group may still be absent after consent because its data is
+unavailable, disconnected, inaccessible or not fresh enough.
 
 ### IDs, absence and partial data
 
