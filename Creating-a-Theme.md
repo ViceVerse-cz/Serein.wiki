@@ -1,12 +1,12 @@
-> **Preview SDK — PR #411, not yet released**
-> Source: [Serein `26372448344a`](https://github.com/ViceVerse-cz/Serein/tree/26372448344a32cfc4785dd8d35f592628fc2fee).
+> **Preview SDK — PR #442, not yet released**
+> Source: [Serein `5f4dfdbff98a`](https://github.com/ViceVerse-cz/Serein/tree/5f4dfdbff98addec08d9d388f38e4780ec41874b).
 
 # Theme API
 
 A `.serein-extension` theme package contains a version 1 manifest with
 `"kind": "theme"`, empty capabilities/actions, and a `theme` object. There is no
 Wasm module. Import the package from Settings > Themes to try it locally.
-The existing packages in [`extensions`](https://github.com/ViceVerse-cz/Serein/tree/26372448344a32cfc4785dd8d35f592628fc2fee/extensions) are complete examples.
+The existing packages in [`extensions`](https://github.com/ViceVerse-cz/Serein/tree/5f4dfdbff98addec08d9d388f38e4780ec41874b/extensions) are complete examples.
 
 Theme package IDs are normalized to ASCII lowercase when parsed, so an imported
 `Golden-Theme` uses the same identity as `golden-theme`. Other ID restrictions

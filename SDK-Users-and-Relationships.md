@@ -1,5 +1,5 @@
-> **Preview SDK — PR #411, not yet released**
-> Source: [Serein `26372448344a`](https://github.com/ViceVerse-cz/Serein/tree/26372448344a32cfc4785dd8d35f592628fc2fee).
+> **Preview SDK — PR #442, not yet released**
+> Source: [Serein `5f4dfdbff98a`](https://github.com/ViceVerse-cz/Serein/tree/5f4dfdbff98addec08d9d388f38e4780ec41874b).
 
 # Users and relationships
 
