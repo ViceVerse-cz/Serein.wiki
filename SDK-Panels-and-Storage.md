@@ -1,11 +1,11 @@
-> **Preview SDK — PR #442, not yet released**
-> Source: [Serein `5f4dfdbff98a`](https://github.com/ViceVerse-cz/Serein/tree/5f4dfdbff98addec08d9d388f38e4780ec41874b).
+> **Preview SDK - PR #465, not yet released**
+> Source: [Serein `46da0f7e221b`](https://github.com/ViceVerse-cz/Serein/tree/46da0f7e221bf30cccd5c30a55f8800c5a89776b).
 
 # Panels and storage
 
 **On this page**
 
-- [The nine element types](#the-nine-element-types)
+- [The ten element types](#the-ten-element-types)
 - [IDs and panel limits](#ids-and-panel-limits)
 - [How a button receives form values](#how-a-button-receives-form-values)
 - [Storage is one value, not a filesystem](#storage-is-one-value-not-a-filesystem)
@@ -18,7 +18,7 @@ changes the panel's local form values. A **panel button** runs another declared
 action with those values. It does not automatically approve a host action that
 the next result proposes.
 
-### The nine element types
+### The ten element types
 
 Every element is a JSON object with a `type` tag. Supply every field listed in
 the middle column. The same names are fields of the corresponding Rust `Element`
@@ -40,6 +40,8 @@ Control labels are nonempty, at most 128 UTF-8 bytes, and contain no control
 characters. Dropdowns have 1 through 32 unique nonempty options, each at most
 128 bytes without control characters. A label is what the user sees; an ID is
 what your code uses.
+
+`activity_preview` / `ActivityPreview { presence: Box<CustomRichPresence> }` renders a read-only native activity card. It requires `rich_presence`, validates the same bounded fields as publication, and never starts network work. See [Custom Rich Presence](SDK-Outputs-and-Actions#custom-rich-presence).
 
 ### IDs and panel limits
 
@@ -254,4 +256,4 @@ python pack.py panel-settings/manifest.json target/wasm32-unknown-unknown/releas
 ```
 
 For a larger working panel with app
-proposals, read [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/5f4dfdbff98addec08d9d388f38e4780ec41874b/examples/extensions/app-toolbox/src/lib.rs).
+proposals, read [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/46da0f7e221bf30cccd5c30a55f8800c5a89776b/examples/extensions/app-toolbox/src/lib.rs).

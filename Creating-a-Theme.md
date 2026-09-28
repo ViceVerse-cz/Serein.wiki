@@ -1,12 +1,12 @@
-> **Preview SDK — PR #442, not yet released**
-> Source: [Serein `5f4dfdbff98a`](https://github.com/ViceVerse-cz/Serein/tree/5f4dfdbff98addec08d9d388f38e4780ec41874b).
+> **Preview SDK - PR #465, not yet released**
+> Source: [Serein `46da0f7e221b`](https://github.com/ViceVerse-cz/Serein/tree/46da0f7e221bf30cccd5c30a55f8800c5a89776b).
 
 # Theme API
 
 A `.serein-extension` theme package contains a version 1 manifest with
 `"kind": "theme"`, empty capabilities/actions, and a `theme` object. There is no
 Wasm module. Import the package from Settings > Themes to try it locally.
-The existing packages in [`extensions`](https://github.com/ViceVerse-cz/Serein/tree/5f4dfdbff98addec08d9d388f38e4780ec41874b/extensions) are complete examples.
+The existing packages in [`extensions`](https://github.com/ViceVerse-cz/Serein/tree/46da0f7e221bf30cccd5c30a55f8800c5a89776b/extensions) are complete examples.
 
 Theme package IDs are normalized to ASCII lowercase when parsed, so an imported
 `Golden-Theme` uses the same identity as `golden-theme`. Other ID restrictions
@@ -50,7 +50,6 @@ font sizes are whole logical pixels, before the user's display scale.
 | `transparency_blur` | `true` (requires Appearance opt-in) | `true` or `false` |
 | `transparency` | user Appearance setting | 0–100 |
 | `blur` | user Appearance setting | 0–100 |
-| `transparent_all` | user Appearance setting | `true` or `false` |
 | `body_size` | 15 | 10–28 |
 | `heading_size` | 20 | 12–40 |
 | `button_size` | 14 | 10–28 |
@@ -92,11 +91,14 @@ native window and GPU surface, with no blur or transparency compositor requests.
 Themes cannot enable window effects while this switch is off. Once enabled, the
 optional theme `transparency_blur` value can disable effects for that theme;
 omitting it permits effects. Theme percentages override the Appearance defaults.
-`transparency` controls how much desktop shows through the conversation;
-`transparent_all` extends it to sidebars, the server rail, headers and composer.
+`transparency` controls how much desktop shows through every surface: the server rail,
+sidebars, headers, conversation and composer. The retired `transparent_all` field is
+still accepted for older themes and ignored.
 These values and theme overrides update live within an enabled session.
-`blur` at zero disables native compositor blur; nonzero values request it, but the
-compositor chooses the exact radius. Systems without native blur keep translucency.
+`blur` at zero disables native compositor blur; nonzero values request it. Every
+supported compositor (macOS, Windows 11 acrylic, KDE and Wayland blur) applies its own
+fixed radius, so Appearance and the theme editor show blur as a switch. Systems without
+native blur keep translucency.
 Setting transparency to zero disables blur and restores the native opaque-window
 hint where supported; only restarting with the Appearance switch off releases the
 alpha-capable GPU surface. X11 cannot change its native hint after window creation.
