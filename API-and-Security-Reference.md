@@ -1,6 +1,5 @@
 > **Preview SDK - PR #465, not yet released**
-> Source: [Serein `46da0f7e221b`](https://github.com/ViceVerse-cz/Serein/tree/46da0f7e221bf30cccd5c30a55f8800c5a89776b).
-> Image-sharing fallback documentation retains the separate [PR #442 preview](https://github.com/ViceVerse-cz/Serein/pull/442), sourced from [`5f4dfdbff98a`](https://github.com/ViceVerse-cz/Serein/tree/5f4dfdbff98addec08d9d388f38e4780ec41874b). It is not part of PR #465.
+> Source: [Serein `dcbc431b75ad`](https://github.com/ViceVerse-cz/Serein/tree/dcbc431b75adb5f03ce717c792610e0b8457db0b).
 
 # API and security reference
 

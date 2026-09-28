@@ -1,5 +1,5 @@
 > **Preview SDK - PR #465, not yet released**
-> Source: [Serein `46da0f7e221b`](https://github.com/ViceVerse-cz/Serein/tree/46da0f7e221bf30cccd5c30a55f8800c5a89776b).
+> Source: [Serein `dcbc431b75ad`](https://github.com/ViceVerse-cz/Serein/tree/dcbc431b75adb5f03ce717c792610e0b8457db0b).
 
 # Panels and storage
 
@@ -256,4 +256,4 @@ python pack.py panel-settings/manifest.json target/wasm32-unknown-unknown/releas
 ```
 
 For a larger working panel with app
-proposals, read [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/46da0f7e221bf30cccd5c30a55f8800c5a89776b/examples/extensions/app-toolbox/src/lib.rs).
+proposals, read [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/dcbc431b75adb5f03ce717c792610e0b8457db0b/examples/extensions/app-toolbox/src/lib.rs).

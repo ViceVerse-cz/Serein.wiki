@@ -1,6 +1,5 @@
 > **Preview SDK - PR #465, not yet released**
-> Source: [Serein `46da0f7e221b`](https://github.com/ViceVerse-cz/Serein/tree/46da0f7e221bf30cccd5c30a55f8800c5a89776b).
-> Image-sharing fallback documentation retains the separate [PR #442 preview](https://github.com/ViceVerse-cz/Serein/pull/442), sourced from [`5f4dfdbff98a`](https://github.com/ViceVerse-cz/Serein/tree/5f4dfdbff98addec08d9d388f38e4780ec41874b). It is not part of PR #465.
+> Source: [Serein `dcbc431b75ad`](https://github.com/ViceVerse-cz/Serein/tree/dcbc431b75adb5f03ce717c792610e0b8457db0b).
 
 # Outputs and host actions
 
@@ -309,7 +308,7 @@ permissions, loaded details and pending-operation checks apply again at Apply.
 {"effects":[{"type":"app_action","action":{"type":"create_thread","channel_id":"20","name":"Release discussion","message_id":"200"}}]}
 ```
 
-The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/46da0f7e221bf30cccd5c30a55f8800c5a89776b/examples/extensions/app-actions/src/lib.rs)
+The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/dcbc431b75adb5f03ce717c792610e0b8457db0b/examples/extensions/app-actions/src/lib.rs)
 provides a complete native form, handler and manifest for these operations.
 It checks that its form's conversation still matches the current snapshot;
 Serein independently validates the resulting proposal.
@@ -959,4 +958,4 @@ External artwork URLs go through Discord's image proxy; Wasm and Serein do not
 fetch the caller's URL directly. Metadata or artwork failures clear the outgoing
 custom activity and report an error; users can revise and reapply. Button/text/
 image links and other rich fields depend on Discord's handling of this unofficial
-client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein/tree/46da0f7e221bf30cccd5c30a55f8800c5a89776b/examples/extensions/custom-rpc).
+client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein/tree/dcbc431b75adb5f03ce717c792610e0b8457db0b/examples/extensions/custom-rpc).
