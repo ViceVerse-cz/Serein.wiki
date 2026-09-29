@@ -67,6 +67,7 @@ for state that survives invocations.
 | Save plugin preferences | [Panels and storage](SDK-Panels-and-Storage#panels-and-storage) | `storage` |
 | Publish a custom activity from a native editor | [Custom Rich Presence](SDK-Outputs-and-Actions#custom-rich-presence) | `rich_presence`, explicit panel actions, and `storage` for saved settings; activity sharing remains a separate user choice |
 | Change the app's visual appearance | [Theme guide](Creating-a-Theme) and [appearance output](SDK-Outputs-and-Actions#every-output-field) | A declarative theme, or `appearance` for a plugin overlay |
+| Animate an appearance while enabled | [Scheduled ticks](Creating-a-Plugin#scheduled-appearance-ticks) | One preview `tick` action and `appearance` |
 
 For all names and consent rules, see the [capability reference](API-and-Security-Reference#capability-reference).
 No SDK capability gives a plugin credentials, unrestricted files or a network API.
@@ -128,7 +129,7 @@ contract; they are not standalone packages.
 | Rust type | The corresponding type exported by `serein_extension_sdk` |
 | Capability | A manifest permission that must also be granted by the user |
 | Action ID | Your manifest's stable action name; received in `action` |
-| Surface | Where the host can invoke an action: `panel`, `message`, `composer`, `activation`, `message_event`, or `app_event` |
+| Surface | Where the host can invoke an action: `panel`, `message`, `composer`, `activation`, `message_event`, `app_event`, or preview `tick` |
 | Snapshot | Bounded app data captured for one invocation, not a live object or fetch API |
 | Effect | A validated proposal for an app operation; at most one per foreground result |
 | Partial / truncated | Some data was not loaded or did not fit the stated bound |
