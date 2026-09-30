@@ -1025,7 +1025,7 @@ image links and other rich fields depend on Discord's handling of this unofficia
 client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/plugins/custom-rpc).
 
 > **API proxy: Preview SDK — [PR #491](https://github.com/ViceVerse-cz/Serein/pull/491), not yet released.**
-> Source: [Serein `f1557f00636f`](https://github.com/ViceVerse-cz/Serein/tree/f1557f00636fe19ad1d994f80475257feb7263a9).
+> Source: [Serein `7d048921c507`](https://github.com/ViceVerse-cz/Serein/tree/7d048921c50792ef91aacf94dcfcb96549f5ba9e).
 
 ### API proxy (preview)
 
@@ -1048,7 +1048,8 @@ validates output and consent.
 
 Only the Discord REST API is affected. Gateway, CDN, media and calls keep their
 existing transports. Custom HTTP/HTTPS origins are capped at 2048 bytes and cannot
-contain credentials, a non-root path, a query or a fragment. Proxy authentication,
+contain credentials, a non-root path, a query or a fragment. HTTP Basic proxy authentication is configured separately in Serein's host-managed
+masked form and OS credential store; it never enters Wasm input or plugin storage.
 SOCKS and PAC are unsupported. Saved invalid configuration should trap during
 activation rather than silently return Direct; the host then blocks initial API
 routing and preserves an already configured route during reload.
