@@ -14,8 +14,8 @@
 
 Each capability is independent and requires user consent. An update requests
 renewed consent; adding a read grant does not grant commands. The SDK currently
-supports 52 capabilities, with at most 64 distinct declarations per manifest.
-The API proxy preview in PR #491 adds a 53rd capability.
+supports 53 capabilities, with at most 64 distinct declarations per manifest.
+The `api_proxy` capability remains [Preview SDK - PR #491, not yet released](https://github.com/ViceVerse-cz/Serein/pull/491), verified against [source `8468df98477f`](https://github.com/ViceVerse-cz/Serein/tree/8468df98477f286ac5a9f4a0fe65199ad45ab95d).
 
 > **Preview SDK — PR #411, not yet released.** `channel_control`,
 > `server_control`, `role_control`, `moderation_control` and `media_control`, plus
@@ -120,7 +120,7 @@ invocation input/output, panel complexity, queues and plugin storage.
 | Execution fuel | 10,000,000 | Shared by parsing and execution; a valid-sized input can still exhaust it. |
 | Wasm call depth / interpreter stack | 128 calls / 256 KiB | Avoid deep recursion. |
 | Serialized input and output | 256 KiB each | Count UTF-8 and JSON escaping, including nested storage JSON. |
-| Manifest actions / capabilities | 16 / 64 distinct | Only the 52 supported capability names are currently accepted. |
+| Manifest actions / capabilities | 16 / 64 distinct | Only the 53 supported capability names are currently accepted. |
 | Panel | 64 elements / 8 row levels | Includes nested children; text and input values are at most 4 KiB each. |
 | Plugin storage on disk | 1 MiB | Its practical size must also fit the smaller invocation/output budget. |
 | App snapshot | 64 KiB | Individual lists have smaller budgets; see the [data reference](SDK-App-Data#app-data). |
