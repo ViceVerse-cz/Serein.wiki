@@ -1,18 +1,18 @@
-> **Preview SDK - PR #465, not yet released**
-> Source: [Serein `e4a7c8c524a1`](https://github.com/ViceVerse-cz/Serein/tree/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9).
+> **Preview SDK - PR #495, not yet released**
+> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
 
 # Publish to the community catalog
 
 ## Creator workflow
 
 1. Keep source and license in a public Git repository. Use the standalone Rust
-   example under `examples/extensions/message-delete-protector` and its small SDK.
+   [Message Delete Protector source](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/plugins/message-delete-protector) and its small SDK.
    The [SDK authoring guide](Creating-a-Plugin#test-and-develop-locally)
    covers native handler tests, typed panel values and JSON storage helpers; the v1
    exports and existing plugin source remain compatible. For reactive plugins,
-   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/message-counter/src/lib.rs) and the
+   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/message-counter/src/lib.rs) and the
    [message-event guide](Creating-a-Plugin#reactive-message-plugins).
-   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
+   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
    snapshots and user-confirmed host actions.
 2. Build a Wasm module implementing the version 1 ABI documented by the starter.
    No native binary, installer, Git hook or build script runs on an end user's

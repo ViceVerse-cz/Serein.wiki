@@ -1,5 +1,5 @@
-> **Preview SDK - PR #465, not yet released**
-> Source: [Serein `e4a7c8c524a1`](https://github.com/ViceVerse-cz/Serein/tree/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9).
+> **Preview SDK - PR #495, not yet released**
+> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
 
 # Build your first Serein plugin
 
@@ -21,6 +21,7 @@
 - [Activation examples](#activation-examples)
 - [Custom Rich Presence example](#custom-rich-presence-example)
 - [ABI version 1](#abi-version-1)
+- [API proxy plugin (preview)](#api-proxy-plugin-preview)
 
 
 > **Preview SDK — PR #411, not yet released.** The branch adds approved reply,
@@ -49,10 +50,19 @@ app; return the appropriate output or host action instead.
 
 ## Before you start
 
+Initialize the pinned community package sources and offline fixtures:
+
+```sh
+git submodule update --init
+```
+
+Published catalog plugins live in `community-extensions/plugins`, a checkout of
+`Serein-extensions`; this workspace retains SDK authoring examples only.
+
 You need a Serein source checkout, Rust installed through `rustup`, and Python 3
 available as `python`. Run commands in that checkout so Rust uses its pinned
 `rust-toolchain.toml`. Building the native demo also needs the platform build
-prerequisites in the [repository README](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/README.md). No Discord account or
+prerequisites in the [repository README](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/README.md). No Discord account or
 credentials are needed for this tutorial.
 
 You will create **Hello Context**, a small panel that displays the selected
@@ -77,13 +87,13 @@ may not be available in a released build.
 
 | Example | What it demonstrates |
 | --- | --- |
-| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
-| [Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/guild-inspector/src/lib.rs) | Loaded channel/thread permissions, member nicknames, roles and server profiles |
-| [Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/conversation-inspector/src/lib.rs) | Rich summaries, forum flags, typing/pins and host discovery |
-| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
-| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
-| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment fallback |
-| [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/17a8491f32557816c8b21f0cc58d310d6fb1e6ca/examples/extensions/rgb-cycle/src/lib.rs) | Host-scheduled, smoothly eased appearance updates with saved settings |
+| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
+| [Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/guild-inspector/src/lib.rs) | Loaded channel/thread permissions, member nicknames, roles and server profiles |
+| [Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/conversation-inspector/src/lib.rs) | Rich summaries, forum flags, typing/pins and host discovery |
+| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
+| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/plugins/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
+| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/plugins/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment fallback |
+| [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/rgb-cycle/src/lib.rs) | Host-scheduled, smoothly eased appearance updates with saved settings |
 | [Custom Rich Presence](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/plugins/custom-rpc) | Native activity editor/preview, saved Apply/Stop controls and activation restore through the bounded `rich_presence` capability |
 
 For this tutorial, use `app-toolbox/` in a development copy. Keep its `Cargo.toml`,
@@ -168,8 +178,7 @@ declare its action too.
 
 ### Scheduled appearance ticks
 
-> **Tick surface: Preview SDK — [PR #286](https://github.com/ViceVerse-cz/Serein/pull/286), not yet released.**
-> [Source `17a8491f3255`](https://github.com/ViceVerse-cz/Serein/tree/17a8491f32557816c8b21f0cc58d310d6fb1e6ca). Use a matching host build.
+> **Preview — PR #286, not yet released.** Use a matching host build.
 
 A `tick` action runs only when the shared extension worker is otherwise idle, at most
 once every 250 ms after the previous call completes. Decode it with `TickInvocation`;
@@ -177,7 +186,7 @@ once every 250 ms after the previous call completes. Decode it with `TickInvocat
 The host accepts only `appearance` output, eases colors between accepted results,
 and pauses the schedule after an error until the plugin is disabled and re-enabled.
 There is no render callback, persistent Wasm instance, message/composer context, or
-guaranteed timer precision. See [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/17a8491f32557816c8b21f0cc58d310d6fb1e6ca/examples/extensions/rgb-cycle/src/lib.rs) for a complete handler.
+guaranteed timer precision. See [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/rgb-cycle/src/lib.rs) for a complete handler.
 
 ### Generate and check a typed manifest
 
@@ -343,7 +352,8 @@ For the **unchanged repository examples**, also run:
 
 ```powershell
 cargo build --manifest-path examples/extensions/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
-cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release
+cargo build --manifest-path community-extensions/plugins/Cargo.toml --locked --release --target wasm32-unknown-unknown -p message-delete-protector -p emoji-sticker-images
+cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release community-extensions/plugins/target/wasm32-unknown-unknown/release
 ```
 
 `sdk_check` runs committed packages and rebuilt modules through the offline host
@@ -361,7 +371,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
@@ -382,7 +392,7 @@ explain existing examples and the ABI; they are references, not extra tutorial s
 
 ## Try the conversation actions example
 
-[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/app-actions/src/lib.rs) provides a compact form for sending,
+[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/app-actions/src/lib.rs) provides a compact form for sending,
 editing/deleting, reactions, pins, read markers and thread creation. It requests
 separate write grants and produces one proposal per click. Inspect the destination
 and text in the native confirmation before choosing Apply. Importing or opening
@@ -403,8 +413,8 @@ operations offline through real Wasm.
 
 ## Reactive message plugins
 
-Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/message-counter/manifest.json) and
-[handler](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/message-counter/src/lib.rs), then read the
+Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/message-counter/manifest.json) and
+[handler](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/message-counter/src/lib.rs), then read the
 [message event fields](SDK-Inputs-and-Events#message-event-fields).
 Declare `message_events` and a `message_event` action, match the kind, and handle
 partial updates. Saving state requires a separate `storage` grant.
@@ -418,11 +428,11 @@ action to display saved results.
 The [app data reference](SDK-App-Data#app-data) explains
 every snapshot field, including unavailable and partial data.
 [Outputs and actions](SDK-Outputs-and-Actions#outputs-and-host-actions)
-explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/app-toolbox/src/lib.rs)
+explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/app-toolbox/src/lib.rs)
 demonstrates loaded account profiles, joined servers, selected-channel details,
 message metadata, relationships, scrolling preferences and device-local notification
 settings, and the original 12 host-effect types.
-[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/app-actions/src/lib.rs) demonstrates explicit message,
+[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/app-actions/src/lib.rs) demonstrates explicit message,
 reaction, pin, read-state and thread proposals using `AppAction`. Its separate
 write grants never authorize background actions; each proposal needs Apply.
 Preview reply, loaded-sticker, forward, channel, group/DM, server, role,
@@ -434,20 +444,20 @@ with `app_events` and the relevant read grants; it stores no event counts or
 conversation data. Detailed events are coalesced invalidation hints, not a full
 change log. See [event grants and reasons](SDK-Inputs-and-Events#appeventkind-why-an-app-observer-ran).
 
-[Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/guild-inspector/src/lib.rs) is a smaller, separate example for
+[Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/guild-inspector/src/lib.rs) is a smaller, separate example for
 `channel_metadata` and `member_details`. It displays unknown topic/settings and
 permission values explicitly, caps its display to five loaded member rows and
 eight role labels, and fetches nothing. Its observer adds `app_events` and
 `data_events` and remains passive. Build/package it with the same commands using
 `-p guild-inspector`, `guild_inspector.wasm`, and its own manifest.
 
-[Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/conversation-inspector/src/lib.rs) demonstrates
+[Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/conversation-inspector/src/lib.rs) demonstrates
 `message_content`, `forum_data`, `conversation_activity` and public `host`
 discovery, including unknown pins and unsupported polls. It uses reusable offline
 fixtures and stays passive for events. Build it with `-p conversation-inspector`
 and package `conversation_inspector.wasm` with its own manifest.
 
-For failures, the host reports [sanitized execution categories](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/docs/extensions.md#safe-execution-diagnostics)
+For failures, the host reports [sanitized execution categories](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/docs/extensions.md#safe-execution-diagnostics)
 with practical next checks. Native dispatch tests do not substitute for real Wasm
 fuel/memory validation; private input/output is never echoed in these errors.
 
@@ -457,8 +467,8 @@ and [Panels and storage](SDK-Panels-and-Storage#panels-and-storage).
 
 ## Activation examples
 
-[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/message-delete-protector/src/lib.rs) is an opt-in
-activation plugin whose current handler returns `Output::default()`. The host
+[Message delete protector](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/plugins/message-delete-protector/src/lib.rs) is an opt-in
+activation plugin whose handler sets `preserve_deleted_messages` on activation. The host
 interprets successful activation with the `deleted_messages` grant as consent to keep
 loaded deleted messages in bounded session memory while enabled. The handler does
 not need to return `preserve_deleted_messages`; that is a compatibility field. The host highlights
@@ -509,8 +519,9 @@ before building a different presence editor.
 
 Existing `Invocation`, `Output`, `dispatch` and `export!` APIs and struct literal
 shapes remain supported. Opt into events with `EventInvocation`, or app data and
-actions with `AppInvocation` / `AppOutput`, or custom activity contributions with
-`RichPresenceOutput`. Existing plugins need no rebuild.
+actions with `AppInvocation` / `AppOutput`, custom activity contributions with
+`RichPresenceOutput`, or REST proxy configuration with `ApiProxyOutput`.
+Existing compiled plugins need no rebuild.
 
 Older hosts reject unsupported capabilities/surfaces. `api_version: 1` is not a
 capability probe. Current hosts inject a public support catalog available as
@@ -534,9 +545,6 @@ keys. Discord IDs are decimal strings, not JSON numbers. See the
 [output](SDK-Outputs-and-Actions#outputs-and-host-actions) field references
 and [sandbox limits](API-and-Security-Reference#resource-and-privacy-limits).
 Fitting a byte limit does not guarantee a handler fits the execution-fuel budget.
-
-> **API proxy: Preview SDK — [PR #491](https://github.com/ViceVerse-cz/Serein/pull/491), not yet released.**
-> Source: [Serein `f1557f00636f`](https://github.com/ViceVerse-cz/Serein/tree/f1557f00636fe19ad1d994f80475257feb7263a9).
 
 ## API proxy plugin (preview)
 

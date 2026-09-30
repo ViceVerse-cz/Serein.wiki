@@ -1,5 +1,5 @@
-> **Preview SDK - PR #465, not yet released**
-> Source: [Serein `e4a7c8c524a1`](https://github.com/ViceVerse-cz/Serein/tree/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9).
+> **Preview SDK - PR #495, not yet released**
+> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
 
 # Test and package an extension
 
@@ -89,7 +89,8 @@ For the **unchanged repository examples**, also run:
 
 ```powershell
 cargo build --manifest-path examples/extensions/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
-cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release
+cargo build --manifest-path community-extensions/plugins/Cargo.toml --locked --release --target wasm32-unknown-unknown -p message-delete-protector -p emoji-sticker-images
+cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release community-extensions/plugins/target/wasm32-unknown-unknown/release
 ```
 
 `sdk_check` runs committed packages and rebuilt modules through the offline host
@@ -107,7 +108,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
@@ -123,6 +124,10 @@ Themes and plugins are published together in
 Opening Settings > Themes or Extensions checks that repository's shared catalog
 on the existing worker. Normal builds embed no package payloads; bundled examples
 remain available only in offline demo/test builds.
+Catalog packages, source and previews have one canonical copy in the pinned
+`community-extensions` Git submodule, backed by `Serein-extensions`. Initialize it
+with `git submodule update --init` before running tests or building demos. Runtime
+catalog refresh still reads the external repository's current catalog.
 The last valid catalog and installed packages remain available offline. Refresh
 retries immediately. Catalog changes add/remove available choices and mark
 installed updates; they never install, update or delete packages automatically.
@@ -143,11 +148,7 @@ importing the package again and starts with fresh extension settings. Serein
 never deletes the creator's Git repository, the user's imported original, or an
 exported theme/image source.
 
-Plugin grants and data belong to the signed-in account. Logout invalidates
+Plugin grants and data belong to the signed-in account, except the narrow
+`api_proxy` connection plugin described below. Logout invalidates
 plugin results, drains bounded in-flight work and clears that account's extension data. Theme selection is a device
 preference. There is no periodic background polling or automatic package update.
-
-> **API proxy: Preview SDK — [PR #491](https://github.com/ViceVerse-cz/Serein/pull/491), not yet released.**
-> Source: [Serein `f1557f00636f`](https://github.com/ViceVerse-cz/Serein/tree/f1557f00636fe19ad1d994f80475257feb7263a9).
-
-API proxy plugins use the device-wide prelogin `proxy-plugins` scope and survive logout; other plugins retain account isolation. Only `api_proxy` and optional `storage` are allowed. See [the output contract](SDK-Outputs-and-Actions#api-proxy-preview).

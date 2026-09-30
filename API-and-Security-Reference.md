@@ -1,5 +1,5 @@
-> **Preview SDK - PR #465, not yet released**
-> Source: [Serein `e4a7c8c524a1`](https://github.com/ViceVerse-cz/Serein/tree/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9).
+> **Preview SDK - PR #495, not yet released**
+> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
 
 # API and security reference
 
@@ -15,7 +15,6 @@
 Each capability is independent and requires user consent. An update requests
 renewed consent; adding a read grant does not grant commands. The SDK currently
 supports 53 capabilities, with at most 64 distinct declarations per manifest.
-The `api_proxy` capability remains [Preview SDK - PR #491, not yet released](https://github.com/ViceVerse-cz/Serein/pull/491), verified against [source `8468df98477f`](https://github.com/ViceVerse-cz/Serein/tree/8468df98477f286ac5a9f4a0fe65199ad45ab95d).
 
 > **Preview SDK — PR #411, not yet released.** `channel_control`,
 > `server_control`, `role_control`, `moderation_control` and `media_control`, plus
@@ -27,6 +26,7 @@ The `api_proxy` capability remains [Preview SDK - PR #491, not yet released](htt
 | `selected_message` | Read selected message text | A user-invoked `message` action only |
 | `composer` | Read the current draft and propose replacement | A `composer` action; replacement requires Apply |
 | `storage` | Read/replace one opaque local UTF-8 value | Per-account/plugin; 1 MiB disk limit and 256 KiB invocation budget |
+| `api_proxy` | Configure the Discord REST API HTTP/HTTPS proxy | Preview; device-wide, available before login; only `storage` may accompany this grant; no account data, Gateway, CDN or calls |
 | `rich_presence` | Contribute one bounded custom activity and restore it during activation | Preview; explicit panel/activation actions only; separate activity-sharing preference; revoked on disable/account change |
 | `deleted_messages` | Enable host retention of already-loaded deleted messages | Activation only; bounded session memory, no deleted text sent to Wasm |
 | `image_sharing` | Enable host emoji/sticker image attachment fallback | Activation only; unavailable native picker selections authorize sending, Wasm receives no image bytes |
@@ -72,14 +72,14 @@ The `api_proxy` capability remains [Preview SDK - PR #491, not yet released](htt
 | `role_control` | Propose creating, editing, moving or deleting roles | Apply; native role hierarchy and permission checks |
 | `moderation_control` | Propose role assignment, nicknames, kicks, prune preview/execution and member-list visibility | Apply; native hierarchy/permission checks; destructive actions are identified |
 | `media_control` | Propose opening the native screen-share picker or stopping screen share | Apply; current-call checks; no source list or captured media reaches Wasm |
-| `api_proxy` | Configure the Discord REST API HTTP/HTTPS proxy | [Preview PR #491](https://github.com/ViceVerse-cz/Serein/pull/491); device-wide, available before login; only `storage` may accompany this grant; no account data, Gateway, CDN or calls |
 
 ## ABI version 1
 
 Existing `Invocation`, `Output`, `dispatch` and `export!` APIs and struct literal
 shapes remain supported. Opt into events with `EventInvocation`, or app data and
-actions with `AppInvocation` / `AppOutput`, or custom activity contributions with
-`RichPresenceOutput`. Existing plugins need no rebuild.
+actions with `AppInvocation` / `AppOutput`, custom activity contributions with
+`RichPresenceOutput`, or REST proxy configuration with `ApiProxyOutput`.
+Existing compiled plugins need no rebuild.
 
 Older hosts reject unsupported capabilities/surfaces. `api_version: 1` is not a
 capability probe. Current hosts inject a public support catalog available as

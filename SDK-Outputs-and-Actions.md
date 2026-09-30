@@ -1,5 +1,5 @@
-> **Preview SDK - PR #465, not yet released**
-> Source: [Serein `e4a7c8c524a1`](https://github.com/ViceVerse-cz/Serein/tree/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9).
+> **Preview SDK - PR #495, not yet released**
+> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
 
 # Outputs and host actions
 
@@ -31,6 +31,7 @@
 - [Custom Rich Presence](#custom-rich-presence)
   - [CustomRichPresence fields](#customrichpresence-fields)
   - [Native preview and persistence](#native-preview-and-persistence)
+- [API proxy (preview)](#api-proxy-preview)
 
 
 A handler returns a result describing what Serein should display or do. Some
@@ -127,7 +128,6 @@ a normal action and restore the overlay from activation's storage input. See the
 
 The preview `tick` surface accepts only `appearance`; panels, storage writes,
 replacements, activation booleans, rich presence and host effects are rejected.
-See the [preview surface contract](Creating-a-Plugin#scheduled-appearance-ticks).
 
 A complete immediate appearance result with the `appearance` grant is:
 
@@ -312,7 +312,7 @@ permissions, loaded details and pending-operation checks apply again at Apply.
 {"effects":[{"type":"app_action","action":{"type":"create_thread","channel_id":"20","name":"Release discussion","message_id":"200"}}]}
 ```
 
-The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/examples/extensions/app-actions/src/lib.rs)
+The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/app-actions/src/lib.rs)
 provides a complete native form, handler and manifest for these operations.
 It checks that its form's conversation still matches the current snapshot;
 Serein independently validates the resulting proposal.
@@ -517,8 +517,8 @@ field, so JSON `null` is invalid.
 | `output_percent` | `Option<u16>` / integer or null | Output gain, 0-200 percent. |
 | `push_to_talk` | `Option<bool>` / boolean or null | Set the native push-to-talk preference. |
 | `input_profile` | `Option<String>` / string or null | `voice_isolation`, `studio` or `custom`. |
-| `suppression` | `Option<String>` / string or null | `off`, `rnnoise`, `webrtc`; `auto` or `deepfilternet` in PR #471; `plugin` in PR #466. See separate preview scope below. |
-| `suppression_level` | `Option<u8>` / integer or null | Suppression level, 0-3. Auto/DeepFilterNet attenuation limits: 6/12/24/100 dB; WebRTC: low/moderate/high/very high. Ignored by RNNoise and Off. |
+| `suppression` | `Option<String>` / string or null | `off`, `rnnoise` or `webrtc`. |
+| `suppression_level` | `Option<u8>` / integer or null | Suppression level, 0-3. |
 | `echo_cancellation` | `Option<bool>` / boolean or null | Enable/disable echo cancellation. |
 | `automatic_gain` | `Option<bool>` / boolean or null | Enable/disable automatic gain. |
 | `sensitivity_db` | `Option<i16>` / integer or null | Microphone gate threshold, -80 through 0 dB. |
@@ -530,66 +530,6 @@ processing field, the selected profile supplies those starting values and the
 result becomes custom. Gain/push-to-talk-only changes do not change the profile.
 Settings use native runtime/persistence handling; hardware support and the
 existing call's mute controls still apply.
-
-> **DeepFilterNet suppression: Preview SDK — [PR #471](https://github.com/ViceVerse-cz/Serein/pull/471), not yet released.**
-> Source: [Serein `cd35f10845ec`](https://github.com/ViceVerse-cz/Serein/blob/cd35f10845ec7cb416065f1617317e4e9aaac61f/docs/extension-sdk-actions.md).
-
-This preview is independent of the native DSP plugin preview below.
-
-**Preview:** `auto` (the Voice Isolation default) evaluates DeepFilterNet headroom
-on the audio worker when a call or microphone test starts and can fall back to
-RNNoise. `deepfilternet` explicitly selects that processor. Settings proposals
-wait for the user to select **Apply**; neither proposing nor applying a setting
-joins a call or starts a microphone test. The independent sensitivity gate, mute
-and push-to-talk controls still apply. No new capability, input field or queue is
-added. Older hosts reject `auto` and `deepfilternet` patches.
-
-For example, a handler granted `audio_settings` can read the selected mode and
-propose Auto with High strength:
-
-```rust
-use serein_extension_sdk::{
-    AppAction, AppInvocation, AppOutput, AudioSettingsPatch, HostEffect,
-};
-fn handle(input: AppInvocation) -> AppOutput {
-    let Some(audio) = input.app.as_ref().and_then(|app| app.audio_settings.as_ref()) else {
-        return AppOutput::default();
-    };
-    if audio.suppression == "auto" && audio.suppression_level == 2 {
-        return AppOutput::default();
-    }
-    AppOutput {
-        effects: vec![HostEffect::AppAction {
-            action: AppAction::SetAudioSettings {
-                settings: AudioSettingsPatch {
-                    suppression: Some("auto".into()),
-                    suppression_level: Some(2),
-                    ..Default::default()
-                },
-            },
-        }],
-        ..Default::default()
-    }
-}
-```
-
-The returned value serializes to this complete output object; the host previews
-it and changes preferences only after Apply:
-
-```json
-{"replacement":null,"panel":[],"storage":null,"effects":[{"type":"app_action","action":{"type":"set_audio_settings","settings":{"suppression":"auto","suppression_level":2,"open_microphone":false}}}]}
-```
-
-> **Native DSP suppression: Preview SDK - [PR #466](https://github.com/ViceVerse-cz/Serein/pull/466), not yet released.**
-> Source: [Serein `94cc60fdf04b`](https://github.com/ViceVerse-cz/Serein/blob/94cc60fdf04b206de23f85eef37dc91370f66f44/docs/extension-sdk-actions.md).
-
-`plugin` selects an externally installed native DSP library through the same
-Apply flow. It does not install a library or start a microphone. If the library
-is unavailable, Echo bypasses suppression and returns a microphone processing
-error. In this draft the unchanged worker treats that error as fatal and stops
-the call/preview; continuous Off fallback remains blocked on worker recovery.
-Other selected processing settings remain intact. Older hosts
-reject this new value. No proprietary library or model is included with Serein.
 
 ```json
 {"effects":[{"type":"app_action","action":{"type":"set_audio_settings","settings":{"output_percent":80,"input_profile":"studio","sensitivity_db":-50}}}]}
@@ -1023,9 +963,6 @@ fetch the caller's URL directly. Metadata or artwork failures clear the outgoing
 custom activity and report an error; users can revise and reapply. Button/text/
 image links and other rich fields depend on Discord's handling of this unofficial
 client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/plugins/custom-rpc).
-
-> **API proxy: Preview SDK — [PR #491](https://github.com/ViceVerse-cz/Serein/pull/491), not yet released.**
-> Source: [Serein `7d048921c507`](https://github.com/ViceVerse-cz/Serein/tree/7d048921c50792ef91aacf94dcfcb96549f5ba9e).
 
 ### API proxy (preview)
 

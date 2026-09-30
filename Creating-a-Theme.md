@@ -1,12 +1,13 @@
-> **Preview SDK - PR #465, not yet released**
-> Source: [Serein `e4a7c8c524a1`](https://github.com/ViceVerse-cz/Serein/tree/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9).
+> **Preview SDK - PR #495, not yet released**
+> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
 
 # Theme API
 
 A `.serein-extension` theme package contains a version 1 manifest with
 `"kind": "theme"`, empty capabilities/actions, and a `theme` object. There is no
 Wasm module. Import the package from Settings > Themes to try it locally.
-The existing packages in [`extensions`](https://github.com/ViceVerse-cz/Serein/tree/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9/extensions) are complete examples.
+The packages in [Serein-extensions/themes](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/themes)
+are complete examples.
 
 Theme package IDs are normalized to ASCII lowercase when parsed, so an imported
 `Golden-Theme` uses the same identity as `golden-theme`. Other ID restrictions
@@ -22,8 +23,8 @@ remain explicit. Installed themes and the last valid catalog work offline.
 Local edits/imports are preserved, and updating an inactive theme does not change
 the current selection. Removing a listing never uninstalls it from a device.
 The eight-installed-theme limit remains unchanged.
-The packages retained under this client's `extensions/` are offline test/demo
-fixtures and are not embedded in normal builds.
+Offline test/demo fixtures read those canonical packages through the pinned
+`community-extensions` submodule and are not embedded in normal builds.
 
 The `light` and `dark` objects each accept `colors`, an optional `backdrop`,
 and optional `background` image settings.
@@ -193,8 +194,7 @@ open an image file, or fetch an image URL.
 
 Preview `tick` actions may replace a plugin's appearance overlay over time. The host
 eases shared hex color keys from the currently displayed value; background settings,
-style metrics and keys present on only one side change immediately. See the
-[preview surface contract](Creating-a-Plugin#scheduled-appearance-ticks).
+style metrics and keys present on only one side change immediately.
 
 Images are decoded on the extension worker, with at most 4,096 pixels per edge,
 4,000,000 pixels, and 32 MiB decoder allocation. Only a static decoded image is used.

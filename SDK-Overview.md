@@ -1,5 +1,5 @@
-> **Preview SDK - PR #465, not yet released**
-> Source: [Serein `e4a7c8c524a1`](https://github.com/ViceVerse-cz/Serein/tree/e4a7c8c524a1e0f6eaf1b6b873284ccb8454d2d9).
+> **Preview SDK - PR #495, not yet released**
+> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
 
 # SDK overview
 
@@ -65,10 +65,10 @@ for state that survives invocations.
 | Join a call or control host-mediated devices/screen share | [App actions](SDK-Outputs-and-Actions#app-actions) | `voice_connect`, `camera_control`, `audio_settings` or `media_control`; explicit Apply |
 | React to app changes | [App events](SDK-Inputs-and-Events#appeventkind-why-an-app-observer-ran) | `app_events`, the relevant data grants, and `data_events` for the event kinds that require it |
 | Save plugin preferences | [Panels and storage](SDK-Panels-and-Storage#panels-and-storage) | `storage` |
+| Configure a REST-only HTTP/HTTPS proxy before login | [API proxy](SDK-Outputs-and-Actions#api-proxy-preview) | Preview `api_proxy`, optional `storage`; device-wide narrow scope, no account data or calls |
 | Publish a custom activity from a native editor | [Custom Rich Presence](SDK-Outputs-and-Actions#custom-rich-presence) | `rich_presence`, explicit panel actions, and `storage` for saved settings; activity sharing remains a separate user choice |
 | Change the app's visual appearance | [Theme guide](Creating-a-Theme) and [appearance output](SDK-Outputs-and-Actions#every-output-field) | A declarative theme, or `appearance` for a plugin overlay |
 | Animate an appearance while enabled | [Scheduled ticks](Creating-a-Plugin#scheduled-appearance-ticks) | One preview `tick` action and `appearance` |
-| Configure a REST-only HTTP/HTTPS proxy before login | [API proxy](SDK-Outputs-and-Actions#api-proxy-preview) | [Preview PR #491](https://github.com/ViceVerse-cz/Serein/pull/491) `api_proxy`, optional `storage`; device-wide narrow scope, no account data or calls |
 
 For all names and consent rules, see the [capability reference](API-and-Security-Reference#capability-reference).
 No SDK capability gives a plugin credentials, unrestricted files or a network API.
