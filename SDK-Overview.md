@@ -68,6 +68,7 @@ for state that survives invocations.
 | Publish a custom activity from a native editor | [Custom Rich Presence](SDK-Outputs-and-Actions#custom-rich-presence) | `rich_presence`, explicit panel actions, and `storage` for saved settings; activity sharing remains a separate user choice |
 | Change the app's visual appearance | [Theme guide](Creating-a-Theme) and [appearance output](SDK-Outputs-and-Actions#every-output-field) | A declarative theme, or `appearance` for a plugin overlay |
 | Animate an appearance while enabled | [Scheduled ticks](Creating-a-Plugin#scheduled-appearance-ticks) | One preview `tick` action and `appearance` |
+| Configure a REST-only HTTP/HTTPS proxy before login | [API proxy](SDK-Outputs-and-Actions#api-proxy-preview) | [Preview PR #491](https://github.com/ViceVerse-cz/Serein/pull/491) `api_proxy`, optional `storage`; device-wide narrow scope, no account data or calls |
 
 For all names and consent rules, see the [capability reference](API-and-Security-Reference#capability-reference).
 No SDK capability gives a plugin credentials, unrestricted files or a network API.

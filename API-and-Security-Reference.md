@@ -15,6 +15,7 @@
 Each capability is independent and requires user consent. An update requests
 renewed consent; adding a read grant does not grant commands. The SDK currently
 supports 52 capabilities, with at most 64 distinct declarations per manifest.
+The API proxy preview in PR #491 adds a 53rd capability.
 
 > **Preview SDK — PR #411, not yet released.** `channel_control`,
 > `server_control`, `role_control`, `moderation_control` and `media_control`, plus
@@ -71,6 +72,7 @@ supports 52 capabilities, with at most 64 distinct declarations per manifest.
 | `role_control` | Propose creating, editing, moving or deleting roles | Apply; native role hierarchy and permission checks |
 | `moderation_control` | Propose role assignment, nicknames, kicks, prune preview/execution and member-list visibility | Apply; native hierarchy/permission checks; destructive actions are identified |
 | `media_control` | Propose opening the native screen-share picker or stopping screen share | Apply; current-call checks; no source list or captured media reaches Wasm |
+| `api_proxy` | Configure the Discord REST API HTTP/HTTPS proxy | [Preview PR #491](https://github.com/ViceVerse-cz/Serein/pull/491); device-wide, available before login; only `storage` may accompany this grant; no account data, Gateway, CDN or calls |
 
 ## ABI version 1
 

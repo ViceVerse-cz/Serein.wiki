@@ -534,3 +534,14 @@ keys. Discord IDs are decimal strings, not JSON numbers. See the
 [output](SDK-Outputs-and-Actions#outputs-and-host-actions) field references
 and [sandbox limits](API-and-Security-Reference#resource-and-privacy-limits).
 Fitting a byte limit does not guarantee a handler fits the execution-fuel budget.
+
+> **API proxy: Preview SDK — [PR #491](https://github.com/ViceVerse-cz/Serein/pull/491), not yet released.**
+> Source: [Serein `f1557f00636f`](https://github.com/ViceVerse-cz/Serein/tree/f1557f00636fe19ad1d994f80475257feb7263a9).
+
+## API proxy plugin (preview)
+
+The [API proxy output contract](SDK-Outputs-and-Actions#api-proxy-preview)
+uses `ApiProxyOutput.api_proxy` and the `api_proxy` capability, with optional `storage`.
+Only panel/activation actions are allowed; this narrow device-wide scope works
+before login and survives account logout. It routes only Discord REST requests,
+without exposing account data, credentials, calls, Gateway or media access.

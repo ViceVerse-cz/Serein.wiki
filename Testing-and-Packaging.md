@@ -146,3 +146,8 @@ exported theme/image source.
 Plugin grants and data belong to the signed-in account. Logout invalidates
 plugin results, drains bounded in-flight work and clears that account's extension data. Theme selection is a device
 preference. There is no periodic background polling or automatic package update.
+
+> **API proxy: Preview SDK — [PR #491](https://github.com/ViceVerse-cz/Serein/pull/491), not yet released.**
+> Source: [Serein `f1557f00636f`](https://github.com/ViceVerse-cz/Serein/tree/f1557f00636fe19ad1d994f80475257feb7263a9).
+
+API proxy plugins use the device-wide prelogin `proxy-plugins` scope and survive logout; other plugins retain account isolation. Only `api_proxy` and optional `storage` are allowed. See [the output contract](SDK-Outputs-and-Actions#api-proxy-preview).
