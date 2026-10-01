@@ -1,5 +1,5 @@
 > **Preview SDK - PR #495, not yet released**
-> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
+> Source: [Serein `b2fd68a60177`](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0).
 
 # Outputs and host actions
 
@@ -312,7 +312,7 @@ permissions, loaded details and pending-operation checks apply again at Apply.
 {"effects":[{"type":"app_action","action":{"type":"create_thread","channel_id":"20","name":"Release discussion","message_id":"200"}}]}
 ```
 
-The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/app-actions/src/lib.rs)
+The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/app-actions/src/lib.rs)
 provides a complete native form, handler and manifest for these operations.
 It checks that its form's conversation still matches the current snapshot;
 Serein independently validates the resulting proposal.
@@ -962,7 +962,7 @@ External artwork URLs go through Discord's image proxy; Wasm and Serein do not
 fetch the caller's URL directly. Metadata or artwork failures clear the outgoing
 custom activity and report an error; users can revise and reapply. Button/text/
 image links and other rich fields depend on Discord's handling of this unofficial
-client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/plugins/custom-rpc).
+client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/plugins/custom-rpc).
 
 ### API proxy (preview)
 

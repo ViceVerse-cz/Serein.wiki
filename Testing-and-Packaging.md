@@ -1,5 +1,5 @@
 > **Preview SDK - PR #495, not yet released**
-> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
+> Source: [Serein `b2fd68a60177`](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0).
 
 # Test and package an extension
 
@@ -89,8 +89,8 @@ For the **unchanged repository examples**, also run:
 
 ```powershell
 cargo build --manifest-path examples/extensions/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
-cargo build --manifest-path community-extensions/plugins/Cargo.toml --locked --release --target wasm32-unknown-unknown -p message-delete-protector -p emoji-sticker-images
-cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release community-extensions/plugins/target/wasm32-unknown-unknown/release
+cargo build --manifest-path extensions/plugins/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
+cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release extensions/plugins/target/wasm32-unknown-unknown/release
 ```
 
 `sdk_check` runs committed packages and rebuilt modules through the offline host
@@ -108,7 +108,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
@@ -119,15 +119,15 @@ cargo doc --manifest-path examples/extensions/Cargo.toml --locked -p serein-exte
 
 ## Install and remove
 
-Themes and plugins are published together in
-[Serein-extensions](https://github.com/ViceVerse-cz/Serein-extensions).
-Opening Settings > Themes or Extensions checks that repository's shared catalog
+Themes and plugins are published together from [`extensions/`](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/README.md)
+in this repository. Opening Settings > Themes or Extensions checks its shared catalog
 on the existing worker. Normal builds embed no package payloads; bundled examples
-remain available only in offline demo/test builds.
-Catalog packages, source and previews have one canonical copy in the pinned
-`community-extensions` Git submodule, backed by `Serein-extensions`. Initialize it
-with `git submodule update --init` before running tests or building demos. Runtime
-catalog refresh still reads the external repository's current catalog.
+remain available only as demo/test fixtures. Demo catalog refresh, previews and
+selected catalog installs use the same public repository downloads as normal builds.
+An identical bundled fixture with the approved ID and hash is reused without a download.
+Catalog packages, plugin source and previews have one canonical copy in `extensions/`;
+tests and demos read it directly. Runtime catalog refresh reads the catalog published
+from `main`.
 The last valid catalog and installed packages remain available offline. Refresh
 retries immediately. Catalog changes add/remove available choices and mark
 installed updates; they never install, update or delete packages automatically.

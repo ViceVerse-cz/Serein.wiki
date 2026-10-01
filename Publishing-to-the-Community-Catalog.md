@@ -1,34 +1,36 @@
 > **Preview SDK - PR #495, not yet released**
-> Source: [Serein `7f2ba236dcff`](https://github.com/ViceVerse-cz/Serein/tree/7f2ba236dcff80e319e7b60560d0239f55f6579a).
+> Source: [Serein `b2fd68a60177`](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0).
 
 # Publish to the community catalog
 
 ## Creator workflow
 
 1. Keep source and license in a public Git repository. Use the standalone Rust
-   [Message Delete Protector source](https://github.com/ViceVerse-cz/Serein-extensions/tree/main/plugins/message-delete-protector) and its small SDK.
+   [Message Delete Protector source](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/plugins/message-delete-protector/src/lib.rs) and the
+   [SDK](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/sdk).
    The [SDK authoring guide](Creating-a-Plugin#test-and-develop-locally)
    covers native handler tests, typed panel values and JSON storage helpers; the v1
    exports and existing plugin source remain compatible. For reactive plugins,
-   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/message-counter/src/lib.rs) and the
+   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/message-counter/src/lib.rs) and the
    [message-event guide](Creating-a-Plugin#reactive-message-plugins).
-   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/7f2ba236dcff80e319e7b60560d0239f55f6579a/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
+   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
    snapshots and user-confirmed host actions.
 2. Build a Wasm module implementing the version 1 ABI documented by the starter.
    No native binary, installer, Git hook or build script runs on an end user's
    computer. Other languages can implement the same Wasm buffer/JSON contract.
 3. Package the manifest and Wasm bytes (or declarative theme) as a single JSON
-   file. Test through Import with an offline `--demo` build first.
-4. Add the package and reproducible source/build instructions to `Serein-extensions`.
-   Commit the package first, then regenerate that repository's `catalog.json` with
-   the package commit. Its publishing script records immutable package URLs,
-   byte lengths and SHA-256 hashes. See the repository README for exact commands.
+   file. Test through Import with synthetic `--demo` conversations first; catalog browsing
+   may download public GitHub content.
+4. Add the package and reproducible source/build instructions under `extensions/`
+   in a pull request; CI validates it. After merge, a workflow pins `catalog.json`
+   to the merged commit, recording immutable package URLs, byte lengths and SHA-256
+   hashes. See the [extensions README](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/README.md) for exact commands.
 5. Maintainers review each listed version, its capabilities and the source to
    artifact relationship. A catalog checksum identifies reviewed bytes; it is
    not a signature or a guarantee that code is harmless. Updates need review too.
 
-The in-app catalog reads `Serein-extensions/main/catalog.json`. A new catalog entry
-is not available through that endpoint until it reaches that repository's main branch. Empty catalogs
+The in-app catalog reads `extensions/catalog.json` from this repository's `main`
+branch. A new entry is listed only after it is merged and the catalog is pinned. Empty catalogs
 are valid; imports allow development before a release is listed.
 
 ## Shop previews
