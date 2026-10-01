@@ -29,4 +29,4 @@
 - [Test and package](Testing-and-Packaging)
 - [Publish to the catalog](Publishing-to-the-Community-Catalog)
 
-[Serein source](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0)
+[Serein source](https://github.com/ViceVerse-cz/Serein/tree/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7)

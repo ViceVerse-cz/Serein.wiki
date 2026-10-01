@@ -1,5 +1,5 @@
 > **Preview SDK - PR #495, not yet released**
-> Source: [Serein `b2fd68a60177`](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0).
+> Source: [Serein `a7da991e028d`](https://github.com/ViceVerse-cz/Serein/tree/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7).
 
 # Serein extension SDK
 
@@ -40,6 +40,6 @@ Build local Wasm plugins and native themes. Start with a working example, then f
 - [Test and package](Testing-and-Packaging)
 - [Publish to the catalog](Publishing-to-the-Community-Catalog)
 
-[SDK examples and source](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions)
+[SDK examples and source](https://github.com/ViceVerse-cz/Serein/tree/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions)
 
 Plugins cannot directly call Discord, access credentials, open files or use the network. Typed app actions, including messages and calls, require separate capabilities and explicit Apply confirmation.

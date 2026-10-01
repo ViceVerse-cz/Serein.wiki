@@ -1,5 +1,5 @@
 > **Preview SDK - PR #495, not yet released**
-> Source: [Serein `b2fd68a60177`](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0).
+> Source: [Serein `a7da991e028d`](https://github.com/ViceVerse-cz/Serein/tree/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7).
 
 # Test and package an extension
 
@@ -17,7 +17,7 @@ Step 3: open a terminal in `examples/extensions/` and run:
 ```powershell
 rustup target add wasm32-unknown-unknown
 cargo build --locked --release --target wasm32-unknown-unknown -p app-toolbox
-python pack.py app-toolbox/manifest.json target/wasm32-unknown-unknown/release/app_toolbox.wasm packages/hello-context.serein-extension
+python ../../extensions/pack.py app-toolbox/manifest.json target/wasm32-unknown-unknown/release/app_toolbox.wasm packages/hello-context.serein-extension
 ```
 
 The build creates `target/wasm32-unknown-unknown/release/app_toolbox.wasm`.
@@ -89,8 +89,8 @@ For the **unchanged repository examples**, also run:
 
 ```powershell
 cargo build --manifest-path examples/extensions/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
-cargo build --manifest-path extensions/plugins/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
-cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release extensions/plugins/target/wasm32-unknown-unknown/release
+cargo build --manifest-path extensions/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
+cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release extensions/target/wasm32-unknown-unknown/release
 ```
 
 `sdk_check` runs committed packages and rebuilt modules through the offline host
@@ -108,7 +108,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
@@ -119,7 +119,7 @@ cargo doc --manifest-path examples/extensions/Cargo.toml --locked -p serein-exte
 
 ## Install and remove
 
-Themes and plugins are published together from [`extensions/`](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/README.md)
+Themes and plugins are published together from [`extensions/`](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/extensions/README.md)
 in this repository. Opening Settings > Themes or Extensions checks its shared catalog
 on the existing worker. Normal builds embed no package payloads; bundled examples
 remain available only as demo/test fixtures. Demo catalog refresh, previews and

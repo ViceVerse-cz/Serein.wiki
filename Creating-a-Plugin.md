@@ -1,5 +1,5 @@
 > **Preview SDK - PR #495, not yet released**
-> Source: [Serein `b2fd68a60177`](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0).
+> Source: [Serein `a7da991e028d`](https://github.com/ViceVerse-cz/Serein/tree/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7).
 
 # Build your first Serein plugin
 
@@ -50,13 +50,13 @@ app; return the appropriate output or host action instead.
 
 ## Before you start
 
-Published catalog plugins live in [`extensions/plugins`](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/plugins) and
+Published catalog plugins live in [`extensions/plugins`](https://github.com/ViceVerse-cz/Serein/tree/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/extensions/plugins) and
 build against this SDK; this workspace holds the SDK and its authoring examples.
 
 You need a Serein source checkout, Rust installed through `rustup`, and Python 3
 available as `python`. Run commands in that checkout so Rust uses its pinned
 `rust-toolchain.toml`. Building the native demo also needs the platform build
-prerequisites in the [repository README](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/README.md). No Discord account or
+prerequisites in the [repository README](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/README.md). No Discord account or
 credentials are needed for this tutorial.
 
 You will create **Hello Context**, a small panel that displays the selected
@@ -81,22 +81,24 @@ may not be available in a released build.
 
 | Example | What it demonstrates |
 | --- | --- |
-| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
-| [Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/guild-inspector/src/lib.rs) | Loaded channel/thread permissions, member nicknames, roles and server profiles |
-| [Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/conversation-inspector/src/lib.rs) | Rich summaries, forum flags, typing/pins and host discovery |
-| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
-| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/plugins/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
-| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/plugins/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment fallback |
-| [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/rgb-cycle/src/lib.rs) | Host-scheduled, smoothly eased appearance updates with saved settings |
-| [Custom Rich Presence](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/plugins/custom-rpc) | Native activity editor/preview, saved Apply/Stop controls and activation restore through the bounded `rich_presence` capability |
+| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
+| [Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/guild-inspector/src/lib.rs) | Loaded channel/thread permissions, member nicknames, roles and server profiles |
+| [Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/conversation-inspector/src/lib.rs) | Rich summaries, forum flags, typing/pins and host discovery |
+| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
+| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/extensions/plugins/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
+| [Emoji & Sticker Images](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/extensions/plugins/emoji-sticker-images/src/lib.rs) | Activation enabling image attachment fallback |
+| [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/rgb-cycle/src/lib.rs) | Host-scheduled, smoothly eased appearance updates with saved settings |
+| [Custom Rich Presence](https://github.com/ViceVerse-cz/Serein/tree/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/extensions/plugins/custom-rpc) | Native activity editor/preview, saved Apply/Stop controls and activation restore through the bounded `rich_presence` capability |
 
 For this tutorial, use `app-toolbox/` in a development copy. Keep its `Cargo.toml`,
 and replace `manifest.json` and `src/lib.rs` with the examples below. The Cargo
 package stays named `app-toolbox`; the manifest gives the installed plugin its identity.
 
-For a separate repository, also copy `sdk/`, `pack.py`, and this directory's
-workspace `Cargo.toml` and `Cargo.lock`. Keep the relative directory layout and
-remove unused plugin members. Dependencies inherit from that workspace.
+For a separate repository, also copy [`extensions/sdk`](https://github.com/ViceVerse-cz/Serein/tree/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/extensions/sdk) as `sdk/`,
+[`extensions/pack.py`](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/extensions/pack.py) as `pack.py`, and this directory's
+workspace `Cargo.toml` and `Cargo.lock`. In the copied `Cargo.toml`, add `"sdk"` to
+`members` and set `serein-extension-sdk = { path = "sdk" }`. Remove unused plugin
+members. Dependencies inherit from that workspace.
 After changing workspace members or dependencies, run `cargo check --workspace`
 once in the copied workspace to update its lockfile. Review and commit that
 `Cargo.lock`, then use `--locked` for reproducible builds.
@@ -180,7 +182,7 @@ once every 250 ms after the previous call completes. Decode it with `TickInvocat
 The host accepts only `appearance` output, eases colors between accepted results,
 and pauses the schedule after an error until the plugin is disabled and re-enabled.
 There is no render callback, persistent Wasm instance, message/composer context, or
-guaranteed timer precision. See [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/rgb-cycle/src/lib.rs) for a complete handler.
+guaranteed timer precision. See [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/rgb-cycle/src/lib.rs) for a complete handler.
 
 ### Generate and check a typed manifest
 
@@ -274,7 +276,7 @@ Step 3: open a terminal in `examples/extensions/` and run:
 ```powershell
 rustup target add wasm32-unknown-unknown
 cargo build --locked --release --target wasm32-unknown-unknown -p app-toolbox
-python pack.py app-toolbox/manifest.json target/wasm32-unknown-unknown/release/app_toolbox.wasm packages/hello-context.serein-extension
+python ../../extensions/pack.py app-toolbox/manifest.json target/wasm32-unknown-unknown/release/app_toolbox.wasm packages/hello-context.serein-extension
 ```
 
 The build creates `target/wasm32-unknown-unknown/release/app_toolbox.wasm`.
@@ -346,8 +348,8 @@ For the **unchanged repository examples**, also run:
 
 ```powershell
 cargo build --manifest-path examples/extensions/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
-cargo build --manifest-path extensions/plugins/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
-cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release extensions/plugins/target/wasm32-unknown-unknown/release
+cargo build --manifest-path extensions/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
+cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release extensions/target/wasm32-unknown-unknown/release
 ```
 
 `sdk_check` runs committed packages and rebuilt modules through the offline host
@@ -365,7 +367,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
@@ -386,7 +388,7 @@ explain existing examples and the ABI; they are references, not extra tutorial s
 
 ## Try the conversation actions example
 
-[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/app-actions/src/lib.rs) provides a compact form for sending,
+[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/app-actions/src/lib.rs) provides a compact form for sending,
 editing/deleting, reactions, pins, read markers and thread creation. It requests
 separate write grants and produces one proposal per click. Inspect the destination
 and text in the native confirmation before choosing Apply. Importing or opening
@@ -397,7 +399,7 @@ From `examples/extensions`, build and package it:
 ```powershell
 cargo test --locked -p app-actions
 cargo build --locked --release --target wasm32-unknown-unknown -p app-actions
-python pack.py app-actions/manifest.json target/wasm32-unknown-unknown/release/app_actions.wasm packages/app-actions.serein-extension
+python ../../extensions/pack.py app-actions/manifest.json target/wasm32-unknown-unknown/release/app_actions.wasm packages/app-actions.serein-extension
 ```
 
 Use synthetic `--demo` data to check rendering and proposal validation. A demo
@@ -407,8 +409,8 @@ operations offline through real Wasm.
 
 ## Reactive message plugins
 
-Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/message-counter/manifest.json) and
-[handler](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/message-counter/src/lib.rs), then read the
+Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/message-counter/manifest.json) and
+[handler](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/message-counter/src/lib.rs), then read the
 [message event fields](SDK-Inputs-and-Events#message-event-fields).
 Declare `message_events` and a `message_event` action, match the kind, and handle
 partial updates. Saving state requires a separate `storage` grant.
@@ -422,11 +424,11 @@ action to display saved results.
 The [app data reference](SDK-App-Data#app-data) explains
 every snapshot field, including unavailable and partial data.
 [Outputs and actions](SDK-Outputs-and-Actions#outputs-and-host-actions)
-explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/app-toolbox/src/lib.rs)
+explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/app-toolbox/src/lib.rs)
 demonstrates loaded account profiles, joined servers, selected-channel details,
 message metadata, relationships, scrolling preferences and device-local notification
 settings, and the original 12 host-effect types.
-[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/app-actions/src/lib.rs) demonstrates explicit message,
+[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/app-actions/src/lib.rs) demonstrates explicit message,
 reaction, pin, read-state and thread proposals using `AppAction`. Its separate
 write grants never authorize background actions; each proposal needs Apply.
 Preview reply, loaded-sticker, forward, channel, group/DM, server, role,
@@ -438,20 +440,20 @@ with `app_events` and the relevant read grants; it stores no event counts or
 conversation data. Detailed events are coalesced invalidation hints, not a full
 change log. See [event grants and reasons](SDK-Inputs-and-Events#appeventkind-why-an-app-observer-ran).
 
-[Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/guild-inspector/src/lib.rs) is a smaller, separate example for
+[Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/guild-inspector/src/lib.rs) is a smaller, separate example for
 `channel_metadata` and `member_details`. It displays unknown topic/settings and
 permission values explicitly, caps its display to five loaded member rows and
 eight role labels, and fetches nothing. Its observer adds `app_events` and
 `data_events` and remains passive. Build/package it with the same commands using
 `-p guild-inspector`, `guild_inspector.wasm`, and its own manifest.
 
-[Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/examples/extensions/conversation-inspector/src/lib.rs) demonstrates
+[Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/examples/extensions/conversation-inspector/src/lib.rs) demonstrates
 `message_content`, `forum_data`, `conversation_activity` and public `host`
 discovery, including unknown pins and unsupported polls. It uses reusable offline
 fixtures and stays passive for events. Build it with `-p conversation-inspector`
 and package `conversation_inspector.wasm` with its own manifest.
 
-For failures, the host reports [sanitized execution categories](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/docs/extensions.md#safe-execution-diagnostics)
+For failures, the host reports [sanitized execution categories](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/docs/extensions.md#safe-execution-diagnostics)
 with practical next checks. Native dispatch tests do not substitute for real Wasm
 fuel/memory validation; private input/output is never echoed in these errors.
 
@@ -461,7 +463,7 @@ and [Panels and storage](SDK-Panels-and-Storage#panels-and-storage).
 
 ## Activation examples
 
-[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/plugins/message-delete-protector/src/lib.rs) is an opt-in
+[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/extensions/plugins/message-delete-protector/src/lib.rs) is an opt-in
 activation plugin whose handler sets `preserve_deleted_messages` on activation. The host
 interprets successful activation with the `deleted_messages` grant as consent to keep
 loaded deleted messages in bounded session memory while enabled. The handler does
@@ -487,19 +489,19 @@ Authors package compiled bytes; Serein never runs their build scripts.
 
 ## Custom Rich Presence example
 
-The [Custom Rich Presence editor](https://github.com/ViceVerse-cz/Serein/tree/b2fd68a60177043ec26f33a3b259ae98b66dc4f0/extensions/plugins/custom-rpc) is a complete preview SDK
+The [Custom Rich Presence editor](https://github.com/ViceVerse-cz/Serein/tree/a7da991e028dfc6146e6b3ae64e9e53d2939a3d7/extensions/plugins/custom-rpc) is a complete preview SDK
 example. It declares `rich_presence` and `storage`, returns `RichPresenceOutput`,
 and uses `Element::ActivityPreview` alongside native form controls. Preview and
 draft edits do not publish; Apply returns Set and saves the applied fields. Stop
 returns Clear and saves an inactive flag while keeping those fields. Activation
 restores only a saved active configuration. Extension Disable deletes its data.
 
-Build from `extensions/plugins`:
+Build from `extensions/`:
 
 ```sh
 cargo test --locked -p custom-rpc
 cargo build --locked --release --target wasm32-unknown-unknown -p custom-rpc
-python ../../examples/extensions/pack.py custom-rpc/manifest.json target/wasm32-unknown-unknown/release/custom_rpc.wasm packages/custom-rpc.serein-extension
+python pack.py plugins/custom-rpc/manifest.json target/wasm32-unknown-unknown/release/custom_rpc.wasm plugins/packages/custom-rpc.serein-extension
 ```
 
 Import the package into an offline `--demo` host first. A synthetic preview does
