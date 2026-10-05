@@ -1,5 +1,5 @@
-> **Preview SDK — PR #526, not yet released**
-> Source: [Serein `8fc9d4df7c68`](https://github.com/ViceVerse-cz/Serein/tree/8fc9d4df7c6819d77828ceb83a7c279fd87603b9).
+> **Preview SDK — PR #566, not yet released**
+> Source: [Serein `9b44a4dfbe6d`](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8).
 
 # API and security reference
 
@@ -14,7 +14,7 @@
 
 Each capability is independent and requires user consent. An update requests
 renewed consent; adding a read grant does not grant commands. The SDK currently
-supports 53 capabilities, with at most 64 distinct declarations per manifest.
+supports 54 capabilities, with at most 64 distinct declarations per manifest.
 
 > **Preview SDK — PR #411, not yet released.** `channel_control`,
 > `server_control`, `role_control`, `moderation_control` and `media_control`, plus
@@ -30,6 +30,7 @@ supports 53 capabilities, with at most 64 distinct declarations per manifest.
 | `rich_presence` | Contribute one bounded custom activity and restore it during activation | Preview; explicit panel/activation actions only; separate activity-sharing preference; revoked on disable/account change |
 | `deleted_messages` | Enable host retention of already-loaded deleted messages | Activation only; bounded session memory, no deleted text sent to Wasm |
 | `image_sharing` | Enable host emoji/sticker image attachment fallback | Activation only; unavailable native picker selections authorize sending, Wasm receives no image bytes |
+| `voice_messages` | Enable and configure the native voice-message recorder | Preview; panel/activation settings only; capture and Send require native user actions; no microphone or audio access in Wasm |
 | `appearance` | Return a bounded declarative theme overlay | Native colors/control metrics; no arbitrary drawing |
 | `message_events` | Observe live create/update/delete events | Active accessible conversation; bounded best-effort delivery |
 | `app_context` | Read connection, current user and selected channel | Current session, optional fields |
@@ -78,7 +79,8 @@ supports 53 capabilities, with at most 64 distinct declarations per manifest.
 Existing `Invocation`, `Output`, `dispatch` and `export!` APIs and struct literal
 shapes remain supported. Opt into events with `EventInvocation`, or app data and
 actions with `AppInvocation` / `AppOutput`, custom activity contributions with
-`RichPresenceOutput`, or REST proxy configuration with `ApiProxyOutput`.
+`RichPresenceOutput`, native recorder preferences with `VoiceMessagesOutput`,
+or REST proxy configuration with `ApiProxyOutput`.
 Existing compiled plugins need no rebuild.
 
 Older hosts reject unsupported capabilities/surfaces. `api_version: 1` is not a
@@ -120,7 +122,7 @@ invocation input/output, panel complexity, queues and plugin storage.
 | Execution fuel | 10,000,000 | Shared by parsing and execution; a valid-sized input can still exhaust it. |
 | Wasm call depth / interpreter stack | 128 calls / 256 KiB | Avoid deep recursion. |
 | Serialized input and output | 256 KiB each | Count UTF-8 and JSON escaping, including nested storage JSON. |
-| Manifest actions / capabilities | 16 / 64 distinct | Only the 53 supported capability names are currently accepted. |
+| Manifest actions / capabilities | 16 / 64 distinct | Only the 54 supported capability names are currently accepted. |
 | Panel | 64 elements / 8 row levels | Includes nested children; text and input values are at most 4 KiB each. |
 | Plugin storage on disk | 1 MiB | Its practical size must also fit the smaller invocation/output budget. |
 | App snapshot | 64 KiB | Individual lists have smaller budgets; see the [data reference](SDK-App-Data#app-data). |

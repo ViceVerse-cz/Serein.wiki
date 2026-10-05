@@ -1,5 +1,5 @@
-> **Preview SDK — PR #526, not yet released**
-> Source: [Serein `8fc9d4df7c68`](https://github.com/ViceVerse-cz/Serein/tree/8fc9d4df7c6819d77828ceb83a7c279fd87603b9).
+> **Preview SDK — PR #566, not yet released**
+> Source: [Serein `9b44a4dfbe6d`](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8).
 
 # Members and roles
 
@@ -87,8 +87,8 @@ needed merely to read the two groups from a foreground panel:
 }
 ```
 
-The complete [Guild Inspector handler](https://github.com/ViceVerse-cz/Serein/blob/8fc9d4df7c6819d77828ceb83a7c279fd87603b9/examples/extensions/guild-inspector/src/lib.rs)
-and [manifest](https://github.com/ViceVerse-cz/Serein/blob/8fc9d4df7c6819d77828ceb83a7c279fd87603b9/examples/extensions/guild-inspector/manifest.json) read these
+The complete [Guild Inspector handler](https://github.com/ViceVerse-cz/Serein/blob/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/examples/extensions/guild-inspector/src/lib.rs)
+and [manifest](https://github.com/ViceVerse-cz/Serein/blob/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/examples/extensions/guild-inspector/manifest.json) read these
 objects, distinguish unknown from false, and return a bounded panel with the
 first five member rows. The panel appears immediately; no host effect or Apply
 is involved. Its separate `app_event` action requests `app_events`, `data_events`

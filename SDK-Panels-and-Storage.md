@@ -1,5 +1,5 @@
-> **Preview SDK — PR #526, not yet released**
-> Source: [Serein `8fc9d4df7c68`](https://github.com/ViceVerse-cz/Serein/tree/8fc9d4df7c6819d77828ceb83a7c279fd87603b9).
+> **Preview SDK — PR #566, not yet released**
+> Source: [Serein `9b44a4dfbe6d`](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8).
 
 # Panels and storage
 
@@ -256,4 +256,4 @@ python ../../extensions/pack.py panel-settings/manifest.json target/wasm32-unkno
 ```
 
 For a larger working panel with app
-proposals, read [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/8fc9d4df7c6819d77828ceb83a7c279fd87603b9/examples/extensions/app-toolbox/src/lib.rs).
+proposals, read [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/examples/extensions/app-toolbox/src/lib.rs).
