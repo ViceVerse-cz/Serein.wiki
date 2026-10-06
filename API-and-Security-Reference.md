@@ -1,6 +1,8 @@
 > **Preview SDK — PR #566, not yet released**
 > Source: [Serein `9b44a4dfbe6d`](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8).
 
+> **Emoji/sticker fallback update — merged to main, not yet released.** [Source `63e5f21eb9ff`](https://github.com/ViceVerse-cz/Serein/tree/63e5f21eb9ff162291861fbeea1a38767be96cfd). Other SDK preview content below retains its existing PR source.
+
 # API and security reference
 
 **On this page**
@@ -29,7 +31,7 @@ supports 54 capabilities, with at most 64 distinct declarations per manifest.
 | `api_proxy` | Configure the Discord REST API HTTP/HTTPS proxy | Preview; device-wide, available before login; only `storage` may accompany this grant; no account data, Gateway, CDN or calls |
 | `rich_presence` | Contribute one bounded custom activity and restore it during activation | Preview; explicit panel/activation actions only; separate activity-sharing preference; revoked on disable/account change |
 | `deleted_messages` | Enable host retention of already-loaded deleted messages | Activation only; bounded session memory, no deleted text sent to Wasm |
-| `image_sharing` | Enable host emoji/sticker image attachment fallback | Activation only; unavailable native picker selections authorize sending, Wasm receives no image bytes |
+| `image_sharing` | Legacy compatibility capability | Activation output still validates, but emoji/sticker image fallback is now built in and cannot be controlled by a plugin |
 | `voice_messages` | Enable and configure the native voice-message recorder | Preview; panel/activation settings only; capture and Send require native user actions; no microphone or audio access in Wasm |
 | `appearance` | Return a bounded declarative theme overlay | Native colors/control metrics; no arbitrary drawing |
 | `message_events` | Observe live create/update/delete events | Active accessible conversation; bounded best-effort delivery |

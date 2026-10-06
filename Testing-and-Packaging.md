@@ -1,6 +1,8 @@
 > **Preview SDK — PR #566, not yet released**
 > Source: [Serein `9b44a4dfbe6d`](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8).
 
+> **Emoji/sticker fallback update — merged to main, not yet released.** [Source `63e5f21eb9ff`](https://github.com/ViceVerse-cz/Serein/tree/63e5f21eb9ff162291861fbeea1a38767be96cfd). Other SDK preview content below retains its existing PR source.
+
 # Test and package an extension
 
 **On this page**
@@ -51,8 +53,8 @@ review its grants again. Replacing Rust source alone does not update an installe
 Wasm module.
 
 For an unchanged example, use its own manifest and matching compiled filename:
-`app_toolbox.wasm`, `guild_inspector.wasm`, `conversation_inspector.wasm`, `message_counter.wasm`, `message_delete_protector.wasm`, or
-`emoji_sticker_images.wasm`.
+`app_toolbox.wasm`, `guild_inspector.wasm`, `conversation_inspector.wasm`,
+`message_counter.wasm`, or `message_delete_protector.wasm`.
 
 ## Test and develop locally
 
