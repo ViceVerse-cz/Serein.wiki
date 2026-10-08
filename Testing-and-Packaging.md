@@ -1,5 +1,5 @@
 > **Preview SDK — PR #566, not yet released**
-> Source: [Serein `81d3c20d7c03`](https://github.com/ViceVerse-cz/Serein/tree/81d3c20d7c032931b3bc9ddd4ea438bbff995f58).
+> Source: [Serein `0904fb4c7d41`](https://github.com/ViceVerse-cz/Serein/tree/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898).
 
 # Test and package an extension
 
@@ -108,7 +108,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
@@ -119,7 +119,7 @@ cargo doc --manifest-path examples/extensions/Cargo.toml --locked -p serein-exte
 
 ## Install and remove
 
-Themes and plugins are published together from [`extensions/`](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/extensions/README.md)
+Themes and plugins are published together from [`extensions/`](https://github.com/ViceVerse-cz/Serein/blob/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898/extensions/README.md)
 in this repository. Opening Settings > Themes or Extensions checks its shared catalog
 on the existing worker. Normal builds embed only the bounded Voice Messages
 starter package so its opt-in card is available before catalog publication;

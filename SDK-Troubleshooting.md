@@ -1,5 +1,5 @@
 > **Preview SDK — PR #566, not yet released**
-> Source: [Serein `81d3c20d7c03`](https://github.com/ViceVerse-cz/Serein/tree/81d3c20d7c032931b3bc9ddd4ea438bbff995f58).
+> Source: [Serein `0904fb4c7d41`](https://github.com/ViceVerse-cz/Serein/tree/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898).
 
 # Extension SDK troubleshooting
 
@@ -153,16 +153,18 @@ Use a small `dispatch_typed` test with a synthetic action/input to check your
 handler's decoding and result. The [tutorial test](Creating-a-Plugin#test-and-develop-locally)
 shows this without raw pointers. It does not exercise Wasm fuel or host grants.
 
-For unchanged repository examples, build their Wasm and run the host sandbox check:
+For unchanged repository examples and catalog plugins, build their Wasm and run
+the host sandbox check:
 
 ```powershell
 cargo build --manifest-path examples/extensions/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
-cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release
+cargo build --manifest-path extensions/Cargo.toml --workspace --locked --release --target wasm32-unknown-unknown
+cargo run --locked --release -p extensions --example sdk_check -- examples/extensions/target/wasm32-unknown-unknown/release extensions/target/wasm32-unknown-unknown/release
 ```
 
-If `CARGO_TARGET_DIR` is set, pass its actual `wasm32-unknown-unknown/release`
-directory instead. `sdk_check` expects the repository examples' original behavior;
-it is not a generic runner for a modified Hello Context plugin. For your plugin,
+If you override `CARGO_TARGET_DIR`, replace both paths with the actual Wasm output
+directories used for those builds. `sdk_check` expects the repository examples'
+original behavior; it is not a generic runner for a modified Hello Context plugin. For your plugin,
 follow the [build/import steps](Creating-a-Plugin#build-and-package)
 and keep `--demo` when launching the app. Native tests, offline Wasm checks and
 demo behavior are separate evidence; none proves live Discord compatibility.

@@ -1,5 +1,5 @@
 > **Preview SDK — PR #566, not yet released**
-> Source: [Serein `81d3c20d7c03`](https://github.com/ViceVerse-cz/Serein/tree/81d3c20d7c032931b3bc9ddd4ea438bbff995f58).
+> Source: [Serein `0904fb4c7d41`](https://github.com/ViceVerse-cz/Serein/tree/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898).
 
 # Outputs and host actions
 
@@ -316,7 +316,7 @@ permissions, loaded details and pending-operation checks apply again at Apply.
 {"effects":[{"type":"app_action","action":{"type":"create_thread","channel_id":"20","name":"Release discussion","message_id":"200"}}]}
 ```
 
-The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/examples/extensions/app-actions/src/lib.rs)
+The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898/examples/extensions/app-actions/src/lib.rs)
 provides a complete native form, handler and manifest for these operations.
 It checks that its form's conversation still matches the current snapshot;
 Serein independently validates the resulting proposal.
@@ -966,7 +966,7 @@ External artwork URLs go through Discord's image proxy; Wasm and Serein do not
 fetch the caller's URL directly. Metadata or artwork failures clear the outgoing
 custom activity and report an error; users can revise and reapply. Button/text/
 image links and other rich fields depend on Discord's handling of this unofficial
-client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein/tree/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/extensions/plugins/custom-rpc).
+client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein/tree/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898/extensions/plugins/custom-rpc).
 
 ### Voice Messages
 
@@ -1064,7 +1064,7 @@ validation without capturing audio:
 }
 ```
 
-The [Voice Messages catalog plugin](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/extensions/plugins/voice-messages/src/lib.rs)
+The [Voice Messages catalog plugin](https://github.com/ViceVerse-cz/Serein/blob/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898/extensions/plugins/voice-messages/src/lib.rs)
 adds the full native form, passive Open, diagnostics and explicit Save repair for
 corrupt storage. Synthetic native/sandbox tests verify config and bounds, not
 OS microphone behavior or cross-client Discord acceptance.
