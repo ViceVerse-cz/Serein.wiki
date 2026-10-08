@@ -1,7 +1,5 @@
 > **Preview SDK — PR #566, not yet released**
-> Source: [Serein `9b44a4dfbe6d`](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8).
-
-> **Emoji/sticker fallback update — merged to main, not yet released.** [Source `63e5f21eb9ff`](https://github.com/ViceVerse-cz/Serein/tree/63e5f21eb9ff162291861fbeea1a38767be96cfd). Other SDK preview content below retains its existing PR source.
+> Source: [Serein `81d3c20d7c03`](https://github.com/ViceVerse-cz/Serein/tree/81d3c20d7c032931b3bc9ddd4ea438bbff995f58).
 
 # API and security reference
 

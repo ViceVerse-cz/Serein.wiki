@@ -1,19 +1,19 @@
 > **Preview SDK — PR #566, not yet released**
-> Source: [Serein `9b44a4dfbe6d`](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8).
+> Source: [Serein `81d3c20d7c03`](https://github.com/ViceVerse-cz/Serein/tree/81d3c20d7c032931b3bc9ddd4ea438bbff995f58).
 
 # Publish to the community catalog
 
 ## Creator workflow
 
 1. Keep source and license in a public Git repository. Use the standalone Rust
-   [Message Delete Protector source](https://github.com/ViceVerse-cz/Serein/blob/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/extensions/plugins/message-delete-protector/src/lib.rs) and the
-   [SDK](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/extensions/sdk).
+   [Message Delete Protector source](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/extensions/plugins/message-delete-protector/src/lib.rs) and the
+   [SDK](https://github.com/ViceVerse-cz/Serein/tree/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/extensions/sdk).
    The [SDK authoring guide](Creating-a-Plugin#test-and-develop-locally)
    covers native handler tests, typed panel values and JSON storage helpers; the v1
    exports and existing plugin source remain compatible. For reactive plugins,
-   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/examples/extensions/message-counter/src/lib.rs) and the
+   use [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/examples/extensions/message-counter/src/lib.rs) and the
    [message-event guide](Creating-a-Plugin#reactive-message-plugins).
-   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
+   [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/examples/extensions/app-toolbox/src/lib.rs) demonstrates app
    snapshots and user-confirmed host actions.
 2. Build a Wasm module implementing the version 1 ABI documented by the starter.
    No native binary, installer, Git hook or build script runs on an end user's
@@ -24,7 +24,7 @@
 4. Add the package and reproducible source/build instructions under `extensions/`
    in a pull request; CI validates it. After merge, a workflow pins `catalog.json`
    to the merged commit, recording immutable package URLs, byte lengths and SHA-256
-   hashes. See the [extensions README](https://github.com/ViceVerse-cz/Serein/blob/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/extensions/README.md) for exact commands.
+   hashes. See the [extensions README](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/extensions/README.md) for exact commands.
 5. Maintainers review each listed version, its capabilities and the source to
    artifact relationship. A catalog checksum identifies reviewed bytes; it is
    not a signature or a guarantee that code is harmless. Updates need review too.

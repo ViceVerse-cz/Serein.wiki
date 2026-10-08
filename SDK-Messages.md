@@ -1,5 +1,5 @@
 > **Preview SDK — PR #566, not yet released**
-> Source: [Serein `9b44a4dfbe6d`](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8).
+> Source: [Serein `81d3c20d7c03`](https://github.com/ViceVerse-cz/Serein/tree/81d3c20d7c032931b3bc9ddd4ea438bbff995f58).
 
 # Messages
 
@@ -145,8 +145,8 @@ results. Public host discovery is omitted from this focused offline fixture:
 }
 ```
 
-The complete [Conversation Inspector handler](https://github.com/ViceVerse-cz/Serein/blob/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/examples/extensions/conversation-inspector/src/lib.rs)
-and [manifest](https://github.com/ViceVerse-cz/Serein/blob/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8/examples/extensions/conversation-inspector/manifest.json) show
+The complete [Conversation Inspector handler](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/examples/extensions/conversation-inspector/src/lib.rs)
+and [manifest](https://github.com/ViceVerse-cz/Serein/blob/81d3c20d7c032931b3bc9ddd4ea438bbff995f58/examples/extensions/conversation-inspector/manifest.json) show
 these groups and public host support without storage or effects. Its foreground
 panel is immediate; its observer returns empty output. Missing groups remain
 unavailable instead of being labeled empty. Its synthetic fixtures exercise

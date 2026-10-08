@@ -1,5 +1,5 @@
 > **Preview SDK — PR #566, not yet released**
-> Source: [Serein `9b44a4dfbe6d`](https://github.com/ViceVerse-cz/Serein/tree/9b44a4dfbe6d1702f36b20b0877bd24610cd9fa8).
+> Source: [Serein `81d3c20d7c03`](https://github.com/ViceVerse-cz/Serein/tree/81d3c20d7c032931b3bc9ddd4ea438bbff995f58).
 
 # Extension SDK troubleshooting
 
@@ -114,8 +114,9 @@ See [storage semantics](SDK-Panels-and-Storage#storage-is-one-value-not-a-filesy
 
 See [Voice Messages configuration](SDK-Outputs-and-Actions#voice-messages). Native
 Cancel/navigation/disable/logout/call teardown release capture; recordings are
-session-only, with 120-second and 8-MiB audio ceilings. Offline checks do not prove
-live Discord interoperability.
+session-only, with a 120-second duration ceiling and an 8-MiB encoded Ogg/Opus
+ceiling. Native capture buffers are bounded separately. Offline checks do not
+prove live Discord interoperability.
 
 ## Execution errors
 
