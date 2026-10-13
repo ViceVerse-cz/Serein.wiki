@@ -1,19 +1,19 @@
-> **Preview SDK — PR #566, not yet released**
-> Source: [Serein `0904fb4c7d41`](https://github.com/ViceVerse-cz/Serein/tree/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898).
+> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
+> Source: [Serein `753ba7d89f38`](https://github.com/ViceVerse-cz/Serein/tree/753ba7d89f38b40f6a2b977807a10a1c9b158792).
 
 # Theme API
 
 A `.serein-extension` theme package contains a version 1 manifest with
 `"kind": "theme"`, empty capabilities/actions, and a `theme` object. There is no
 Wasm module. Import the package from Settings > Themes to try it locally.
-The packages in [`extensions/themes`](https://github.com/ViceVerse-cz/Serein/tree/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898/extensions/themes) are complete examples.
+The packages in [`extensions/themes`](https://github.com/ViceVerse-cz/Serein/tree/753ba7d89f38b40f6a2b977807a10a1c9b158792/extensions/themes) are complete examples.
 
 Theme package IDs are normalized to ASCII lowercase when parsed, so an imported
 `Golden-Theme` uses the same identity as `golden-theme`. Other ID restrictions
 (including path separators, non-ASCII characters and reserved device names) still
 apply. Plugin IDs and reviewed catalog manifests remain strictly lowercase.
 
-The official theme catalog and packages live in [`extensions/`](https://github.com/ViceVerse-cz/Serein/blob/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898/extensions/README.md),
+The official theme catalog and packages live in [`extensions/`](https://github.com/ViceVerse-cz/Serein/blob/753ba7d89f38b40f6a2b977807a10a1c9b158792/extensions/README.md),
 including Forest Piano and Soft White Theme. The catalog pins each package to a source
 commit, SHA-256 and exact byte length. See that README for publishing.
 Normal builds fetch catalog metadata when Themes opens; installation and updates

@@ -1,5 +1,5 @@
-> **Preview SDK — PR #566, not yet released**
-> Source: [Serein `0904fb4c7d41`](https://github.com/ViceVerse-cz/Serein/tree/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898).
+> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
+> Source: [Serein `753ba7d89f38`](https://github.com/ViceVerse-cz/Serein/tree/753ba7d89f38b40f6a2b977807a10a1c9b158792).
 
 # Invocation and events
 
@@ -105,7 +105,7 @@ This complete synthetic Save input changes preferences only:
 Read them with `input.parse_value::<u16>("duration")`, `input.value("waveform")`
 and `input.parse_value::<bool>("suppression")`, then validate the complete
 `VoiceMessagesConfig`. See the [full handler and output interaction](SDK-Outputs-and-Actions#voice-messages).
-Host discovery exposes `voice_messages` as support only; older hosts reject
+On the separate PR #566 host, discovery exposes `voice_messages` as support only; older hosts reject
 manifests declaring this grant before the handler can run.
 
 ### Additional wrapper fields
@@ -143,7 +143,7 @@ can be inspected without decoding a newer capability/event enum.
 | --- | --- | --- | --- |
 | `api_version` | `u32` / integer | Current buffer/JSON ABI version, `1`. | `host.api_version` |
 | `sdk_revision` | `u32` / integer | Current discovery schema revision, `1`; not a release or protocol compatibility claim. | `host.sdk_revision` |
-| `capabilities` | `Vec<String>` / array of strings | Host-supported capability names (54 currently), not this plugin's granted capabilities. | `host.supports("voice_messages")` |
+| `capabilities` | `Vec<String>` / array of strings | Host-supported capability names (54 currently), not this plugin's granted capabilities. | `host.supports("rich_presence")` |
 | `app_events` | `Vec<String>` / array of strings | Host-supported app-event names (21 currently), not an event subscription or delivery guarantee. | `host.supports_event("typing")` |
 
 A supported capability still needs to be declared and explicitly granted. Older
@@ -164,7 +164,6 @@ account snapshot or grant-dependent data:
     "capabilities": [
       "api_proxy",
       "rich_presence",
-      "voice_messages",
       "relationship_control",
       "account_control",
       "audio_settings",
@@ -194,6 +193,7 @@ account snapshot or grant-dependent data:
       "storage",
       "deleted_messages",
       "image_sharing",
+      "image_compression",
       "appearance",
       "message_events",
       "app_context",

@@ -1,5 +1,5 @@
-> **Preview SDK — PR #566, not yet released**
-> Source: [Serein `0904fb4c7d41`](https://github.com/ViceVerse-cz/Serein/tree/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898).
+> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
+> Source: [Serein `753ba7d89f38`](https://github.com/ViceVerse-cz/Serein/tree/753ba7d89f38b40f6a2b977807a10a1c9b158792).
 
 # API and security reference
 
@@ -29,8 +29,9 @@ supports 54 capabilities, with at most 64 distinct declarations per manifest.
 | `api_proxy` | Configure the Discord REST API HTTP/HTTPS proxy | Preview; device-wide, available before login; only `storage` may accompany this grant; no account data, Gateway, CDN or calls |
 | `rich_presence` | Contribute one bounded custom activity and restore it during activation | Preview; explicit panel/activation actions only; separate activity-sharing preference; revoked on disable/account change |
 | `deleted_messages` | Enable host retention of already-loaded deleted messages | Activation only; bounded session memory, no deleted text sent to Wasm |
+| `image_compression` | Configure host-owned photo compression | Explicit grant; activation/panel output only. No file paths or bytes enter Wasm. New selected JPEG/opaque static PNG photos may become smaller JPEGs. |
 | `image_sharing` | Legacy compatibility capability | Activation output still validates, but emoji/sticker image fallback is now built in and cannot be controlled by a plugin |
-| `voice_messages` | Enable and configure the native voice-message recorder | Preview; panel/activation settings only; capture and Send require native user actions; no microphone or audio access in Wasm |
+| `voice_messages` | Separate PR #566 preview; unavailable in this host | On that preview host, panel/activation settings only; capture and Send require native user actions; no microphone or audio access in Wasm |
 | `appearance` | Return a bounded declarative theme overlay | Native colors/control metrics; no arbitrary drawing |
 | `message_events` | Observe live create/update/delete events | Active accessible conversation; bounded best-effort delivery |
 | `app_context` | Read connection, current user and selected channel | Current session, optional fields |

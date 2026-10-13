@@ -1,5 +1,5 @@
-> **Preview SDK — PR #566, not yet released**
-> Source: [Serein `0904fb4c7d41`](https://github.com/ViceVerse-cz/Serein/tree/0904fb4c7d416cd5aaf37acc2cc7eaea3aeeb898).
+> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
+> Source: [Serein `753ba7d89f38`](https://github.com/ViceVerse-cz/Serein/tree/753ba7d89f38b40f6a2b977807a10a1c9b158792).
 
 # SDK overview
 
@@ -12,6 +12,14 @@
 - [Version and compatibility](#version-and-compatibility)
 - [Coverage and boundaries](#coverage-and-boundaries)
 - [Next steps](#next-steps)
+
+
+> **Photo compression: Preview PR #641, not yet released.**
+> **Voice Messages is a separate, unmerged preview: PR #566.** Its
+> `voice_messages` capability, types, snippets and recorder behavior below apply
+> only to [that host/SDK source](https://github.com/ViceVerse-cz/Serein/tree/97d419515e427a885af41683857bb247a0abed7e),
+> not this photo-compression host. They are retained here for creator-reference
+> continuity. Current-host discovery does not advertise `voice_messages`.
 
 
 > **Preview SDK — PR #411, not yet released.** This branch adds approved reply,
