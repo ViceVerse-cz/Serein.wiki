@@ -1,5 +1,5 @@
 > **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `753ba7d89f38`](https://github.com/ViceVerse-cz/Serein/tree/753ba7d89f38b40f6a2b977807a10a1c9b158792).
+> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
 
 # SDK overview
 

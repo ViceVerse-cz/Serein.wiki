@@ -1,5 +1,5 @@
 > **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `753ba7d89f38`](https://github.com/ViceVerse-cz/Serein/tree/753ba7d89f38b40f6a2b977807a10a1c9b158792).
+> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
 
 # Outputs and host actions
 
@@ -101,7 +101,7 @@ The Rust paths below are relative to `AppOutput`. When using the original
 | --- | --- | --- |
 | `replacement` / `output.replacement` | Optional string; `composer`. The invocation must actually contain composer text. | **Apply to Draft** replaces the original, still-unchanged draft. It never sends a message. |
 | `rich_presence` / `RichPresenceOutput.rich_presence` | Optional `RichPresenceUpdate`; `rich_presence` grant. | Explicit panel/activation Set or Clear updates the contribution; omission leaves it unchanged. See [Custom Rich Presence](SDK-Outputs-and-Actions#custom-rich-presence). |
-| `voice_messages` / `VoiceMessagesOutput.voice_messages` | Optional `VoiceMessagesConfig`; `voice_messages` grant. | Panel/activation config enables/configures the native recorder; omission preserves the contribution. No capture or sending occurs. See [Voice Messages](SDK-Outputs-and-Actions#voice-messages). |
+| `voice_messages` / `VoiceMessagesOutput.voice_messages` | Separate PR #566 only; optional `VoiceMessagesConfig`; `voice_messages` grant. | Panel/activation config enables/configures the native recorder; omission preserves the contribution. No capture or sending occurs. See [Voice Messages](SDK-Outputs-and-Actions#voice-messages). |
 | `panel` / `output.panel` | Array of native `Element` values; no separate panel capability. | A foreground result displays it. Message/app event handlers must return no elements. Activation does not display returned panels. |
 | `storage` / `output.storage` | Optional opaque UTF-8 string; `storage`. | A valid foreground or event result replaces the plugin's saved value before result approval. Activation can read storage but this build does not persist its returned storage. |
 | `appearance` / `output.appearance` | Optional `Theme` object; `appearance`. | An accepted result updates the plugin's appearance overlay immediately, including activation and event results. Preview `tick` results are eased from the currently displayed colors. No Apply button is involved. |
@@ -318,7 +318,7 @@ permissions, loaded details and pending-operation checks apply again at Apply.
 {"effects":[{"type":"app_action","action":{"type":"create_thread","channel_id":"20","name":"Release discussion","message_id":"200"}}]}
 ```
 
-The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/753ba7d89f38b40f6a2b977807a10a1c9b158792/examples/extensions/app-actions/src/lib.rs)
+The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/app-actions/src/lib.rs)
 provides a complete native form, handler and manifest for these operations.
 It checks that its form's conversation still matches the current snapshot;
 Serein independently validates the resulting proposal.
@@ -968,12 +968,16 @@ External artwork URLs go through Discord's image proxy; Wasm and Serein do not
 fetch the caller's URL directly. Metadata or artwork failures clear the outgoing
 custom activity and report an error; users can revise and reapply. Button/text/
 image links and other rich fields depend on Discord's handling of this unofficial
-client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein/tree/753ba7d89f38b40f6a2b977807a10a1c9b158792/extensions/plugins/custom-rpc).
+client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins/custom-rpc).
 
 ### Voice Messages
 
+> **Separate PR #566 host/SDK only.** This recorder API is not implemented in
+> the photo-compression branch. Use [the pinned PR #566 source](https://github.com/ViceVerse-cz/Serein/tree/97d419515e427a885af41683857bb247a0abed7e)
+> for the types, snippets, build commands and native recorder behavior in this section.
+
 > **Preview SDK — PR #566, not yet released.** Live Discord interoperability is
-> unverified. Use a host built from this source revision.
+> unverified. Use the separate pinned PR #566 host/SDK above.
 
 Declare `voice_messages` and obtain explicit consent. The opt-in wrapper
 `VoiceMessagesOutput { output: Output, voice_messages: Option<VoiceMessagesConfig> }`
@@ -1127,7 +1131,7 @@ fn handle(input: Invocation) -> ImageCompressionOutput {
 serein_extension_sdk::export!(handle);
 ```
 
-The [configurable source plugin](https://github.com/ViceVerse-cz/Serein/blob/753ba7d89f38b40f6a2b977807a10a1c9b158792/extensions/plugins/photo-compression/src/lib.rs)
+The [configurable source plugin](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins/photo-compression/src/lib.rs)
 also declares `storage` and `configure`/`apply` panel actions. Edit edge/quality,
 then press **Apply to next photo selections**. Invalid values leave the policy
 and storage unchanged. Storage uses ordinary bounded plugin persistence. Failed,
