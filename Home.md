@@ -15,6 +15,7 @@ Build local Wasm plugins and native themes. Start with a working example, then f
 
 | Task | Read |
 | --- | --- |
+| Set up OpenRouter replies in chosen DMs (separate PR #671 preview) | [OpenRouter auto replies](SDK-Outputs-and-Actions#openrouter-auto-replies-preview) |
 | Understand how plugins run | [SDK overview](SDK-Overview) |
 | Identify users and relationships | [Users and relationships](SDK-Users-and-Relationships) |
 | Inspect servers, channels or forum threads | [Channels and guilds](SDK-Channels-and-Guilds) |
