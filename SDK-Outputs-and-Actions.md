@@ -1153,7 +1153,7 @@ limits and account upload checks still apply.
 ### OpenRouter auto replies (preview)
 
 > **Separate Preview SDK — PR #671, not yet released.**
-> This OpenRouter section requires the [PR #671 host/SDK at `86ef7deaa35d`](https://github.com/ViceVerse-cz/Serein/tree/86ef7deaa35d056a4ba1df0defad8a1c1579c621); it is separate from the other previews on this page.
+> This OpenRouter section requires the [PR #671 host/SDK at `0ca2d2f4c5bd`](https://github.com/ViceVerse-cz/Serein/tree/0ca2d2f4c5bdf10124b6bad490d950e7cc0e24a3); it is separate from the other previews on this page.
 
 Declare `openrouter_auto_reply` and an `activation` action. Return the opt-in
 `OpenrouterAutoReplyOutput` wrapper to preserve the original `Output` Rust
@@ -1216,6 +1216,6 @@ Pause/disconnect/logout/account change, plugin disable/error or lost access canc
 pending generation. Editing/deleting its source or a manual send cancels that
 reply. Saved settings never auto-start after sign-in/restart or disconnect. Forget
 removes settings/key; disable retains them but stops the service. See the
-[plugin setup guide](https://github.com/ViceVerse-cz/Serein/blob/86ef7deaa35d056a4ba1df0defad8a1c1579c621/extensions/plugins/openrouter-auto-reply/README.md).
+[plugin setup guide](https://github.com/ViceVerse-cz/Serein/blob/0ca2d2f4c5bdf10124b6bad490d950e7cc0e24a3/extensions/plugins/openrouter-auto-reply/README.md).
 Synthetic mocks verify the contract; live OpenRouter billing and unofficial
 Discord behavior remain unverified and require an owner-controlled developer test.
