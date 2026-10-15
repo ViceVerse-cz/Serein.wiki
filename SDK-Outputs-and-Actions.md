@@ -1153,7 +1153,7 @@ limits and account upload checks still apply.
 ### OpenRouter auto replies (preview)
 
 > **Separate Preview SDK — PR #671, not yet released.**
-> This OpenRouter section requires the [PR #671 host/SDK at `15c9bd51bb9b`](https://github.com/ViceVerse-cz/Serein/tree/15c9bd51bb9baf3cdfc1950e37d208163fbc2529); it is separate from the other previews on this page.
+> This OpenRouter section requires the [PR #671 host/SDK at `86ef7deaa35d`](https://github.com/ViceVerse-cz/Serein/tree/86ef7deaa35d056a4ba1df0defad8a1c1579c621); it is separate from the other previews on this page.
 
 Declare `openrouter_auto_reply` and an `activation` action. Return the opt-in
 `OpenrouterAutoReplyOutput` wrapper to preserve the original `Output` Rust
@@ -1197,7 +1197,7 @@ The user selects up to 32 loaded individual/group DMs, a model ID and instructio
 and saves an API key to the account-scoped OS credential store before explicitly
 starting. Only the new incoming text and instructions go to OpenRouter and its
 model provider. Requests/sends run only while the host is open and authenticated,
-Gateway connected and state fresh, including when another conversation is selected.
+Gateway connected, including at Home or while another conversation is loading.
 The host rechecks the private destination and permissions before sending, preserves
 navigation/drafts/reply targets, labels replies `[Auto reply]`, and suppresses
 mention pings. No private text, key or provider error body enters Wasm or diagnostics.
@@ -1216,6 +1216,6 @@ Pause/disconnect/logout/account change, plugin disable/error or lost access canc
 pending generation. Editing/deleting its source or a manual send cancels that
 reply. Saved settings never auto-start after sign-in/restart or disconnect. Forget
 removes settings/key; disable retains them but stops the service. See the
-[plugin setup guide](https://github.com/ViceVerse-cz/Serein/blob/15c9bd51bb9baf3cdfc1950e37d208163fbc2529/extensions/plugins/openrouter-auto-reply/README.md).
+[plugin setup guide](https://github.com/ViceVerse-cz/Serein/blob/86ef7deaa35d056a4ba1df0defad8a1c1579c621/extensions/plugins/openrouter-auto-reply/README.md).
 Synthetic mocks verify the contract; live OpenRouter billing and unofficial
 Discord behavior remain unverified and require an owner-controlled developer test.
