@@ -1,5 +1,5 @@
-> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
+> **Preview SDK — merged to main at 912dba1f, not yet released**
+> Source: [Serein `912dba1f9278`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e).
 
 # Serein extension SDK
 
@@ -15,7 +15,6 @@ Build local Wasm plugins and native themes. Start with a working example, then f
 
 | Task | Read |
 | --- | --- |
-| Set up OpenRouter replies in chosen DMs (separate PR #671 preview) | [OpenRouter auto replies](SDK-Outputs-and-Actions#openrouter-auto-replies-preview) |
 | Understand how plugins run | [SDK overview](SDK-Overview) |
 | Identify users and relationships | [Users and relationships](SDK-Users-and-Relationships) |
 | Inspect servers, channels or forum threads | [Channels and guilds](SDK-Channels-and-Guilds) |
@@ -41,6 +40,6 @@ Build local Wasm plugins and native themes. Start with a working example, then f
 - [Test and package](Testing-and-Packaging)
 - [Publish to the catalog](Publishing-to-the-Community-Catalog)
 
-[SDK examples and source](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions)
+[SDK examples and source](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions)
 
 Plugins cannot directly call Discord, access credentials, open files or use the network. Typed app actions, including messages and calls, require separate capabilities and explicit Apply confirmation.

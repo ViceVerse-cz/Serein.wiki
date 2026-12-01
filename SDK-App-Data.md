@@ -1,5 +1,5 @@
-> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
+> **Preview SDK — merged to main at 912dba1f, not yet released**
+> Source: [Serein `912dba1f9278`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e).
 
 # App data
 
@@ -93,9 +93,12 @@ Most new optional fields are omitted by the host. `ReadSnapshot.unread` is the
 exception: unknown unread state is serialized as `null`.
 
 The complete app snapshot is at most 64 KiB serialized. The collector also has
-budgets including item overhead: 10 KiB for channels, 20 KiB for timeline,
-6 KiB each for members, presence and channel-detail recipients, and 8 KiB for
-guilds. Message details and relationships have 8-KiB and 4-KiB group limits
+budgets including item overhead: 10 KiB for channels (plus 48 KiB for the focus
+server's channels, see [ChannelDirectorySnapshot](SDK-Channels-and-Guilds#channeldirectorysnapshot-loaded-channel-list)),
+20 KiB for timeline, 6 KiB each for members, presence and channel-detail
+recipients, and 8 KiB for guilds. If these groups together would pass the 64-KiB
+cap, channel directory items are dropped from the end until the snapshot fits.
+Message details and relationships have 8-KiB and 4-KiB group limits
 and also consume the remaining shared 64-KiB snapshot budget. They can truncate
 earlier when other groups are present. Channel metadata and member details each
 have a 6-KiB group ceiling and share that remaining global budget too. Member

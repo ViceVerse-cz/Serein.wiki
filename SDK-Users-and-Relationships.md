@@ -1,5 +1,5 @@
-> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
+> **Preview SDK — merged to main at 912dba1f, not yet released**
+> Source: [Serein `912dba1f9278`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e).
 
 # Users and relationships
 
@@ -42,6 +42,8 @@ removes control characters, keeps at most 128 UTF-8 bytes, and substitutes
 | `guild_id` | `Option<String>` / string or absent | Server ID when this is a guild channel. Normally absent for direct conversations. | `channel.guild_id.as_deref()` |
 | `name` | `String` / string | Required host-supplied channel label. | `channel.name.as_str()` |
 | `kind` | `u8` / integer | Service channel-type number carried by the host. Its presence does not mean every operation is supported for that type. | `channel.kind == 1` |
+| `parent_id` | `Option<String>` / string or absent | The category this channel sits under or, for a thread, its parent channel; absent when there is none or it is not viewable. | `channel.parent_id.as_deref()` |
+| `position` | `i32` / integer | The channel's position among its siblings as the server orders them; `0` when unknown. Not an index into the directory. | `channel.position` |
 
 The host recognizes these channel kinds. Keep a fallback for other `u8` values;
 the snapshot contract does not reject an otherwise valid unknown kind.

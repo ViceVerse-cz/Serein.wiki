@@ -1,5 +1,5 @@
-> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
+> **Preview SDK — merged to main at 912dba1f, not yet released**
+> Source: [Serein `912dba1f9278`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e).
 
 # Invocation and events
 
@@ -7,7 +7,6 @@
 
 - [Choose an input type](#choose-an-input-type)
 - [Common input fields](#common-input-fields)
-- [Voice-message settings input (preview)](#voice-message-settings-input-preview)
 - [Additional wrapper fields](#additional-wrapper-fields)
 - [HostInfo: discover supported names](#hostinfo-discover-supported-names)
 - [Message event fields](#message-event-fields)
@@ -28,6 +27,8 @@ instance. Local variables do not survive the call. Use the separately granted
 | `AppInvocation` | Those actions plus app snapshots and app change events | `input.invocation.action` |
 | `ExtendedAppInvocation` | `AppInvocation` plus queries, account settings, folders and tracked action results | `input.invocation.invocation.action` |
 | `TickInvocation` | Preview `tick` actions, or a mixed tick/panel handler | `input.invocation.action` |
+| `MenuInvocation` | `AppInvocation` plus the user, channel or server a context-menu action was chosen on | `input.invocation.invocation.action` |
+| `MessageActionInvocation` | `AppInvocation` plus the IDs of the message a `message` action was chosen on | `input.invocation.invocation.action` |
 
 The wrappers keep the original `Invocation` fields unchanged. Their `invocation`
 field is a Rust convenience: JSON stays flat. There is no JSON object named
@@ -42,10 +43,11 @@ The examples in this table use `i: &Invocation`. For a wrapper, set
 | Wire field | SDK Rust / JSON type | Meaning and when supplied | Reading it |
 | --- | --- | --- | --- |
 | `action` | `String` / string | Required manifest action ID, such as `show` or `format-draft`. It is not the action's display label. | `i.action == "show"` |
-| `selected_message` | `Option<String>` / string or null | Text of the message chosen by the user. Requires `selected_message` and a `message` action. It contains no message ID or author object. | `i.selected_message.as_deref()` |
+| `selected_message` | `Option<String>` / string or null | Text of the message chosen by the user. Requires `selected_message` and a `message` action. Its IDs arrive separately in `selected_message_ref`. | `i.selected_message.as_deref()` |
 | `composer` | `Option<String>` / string or null | The current draft for a `composer` action with the `composer` grant. An empty draft is `Some("")`, not `None`. | `i.composer.as_deref()` |
 | `storage` | `Option<String>` / string or null | The plugin's last saved opaque UTF-8 value for this account (device-wide for the narrow `api_proxy` plugin). Requires `storage`; absent when nothing has been saved. The worker reloads it before execution. | `i.storage_json::<u64>()` if your plugin stores a JSON number |
 | `values` | `BTreeMap<String, String>` / object of string values | Current form values when a panel button invokes an action. Keys are input element IDs. Initial tool/panel opens normally have an empty map; reactive events always do. | `i.value("name")` or `i.parse_value::<bool>("enabled")` |
+| `double_clicked` | `bool` / boolean, default `false` | True when the host routed a double click on an interface row or dock item, or Enter on the focused row or dock item; single clicks and Space leave it false. Panel button activations leave it false. | `i.double_clicked` |
 
 `values` holds strings even for typed controls: a checkbox supplies `"true"` or
 `"false"`, a slider supplies a decimal integer string, and a select supplies the
@@ -83,35 +85,6 @@ fn handle(input: Invocation) -> Output {
 serein_extension_sdk::export!(handle);
 ```
 
-### Voice-message settings input (preview)
-
-> **Separate PR #566 host/SDK only.** This recorder API is not implemented in
-> the photo-compression branch. Use [the pinned PR #566 source](https://github.com/ViceVerse-cz/Serein/tree/97d419515e427a885af41683857bb247a0abed7e)
-> for the types, snippets, build commands and native recorder behavior in this section.
-
-The `voice_messages` grant adds no snapshot, microphone/device enumeration,
-recording data, capture command or automatic event surface. Use the ordinary
-`Invocation` input with `VoiceMessagesOutput`. Optional `storage` contains only
-your plugin's saved preference JSON when separately granted; absent storage means
-no saved preference. Form values remain bounded strings. The catalog plugin reads
-`duration` as `u16`, `waveform` as `Bars` or `Line`, and `suppression` as `bool`.
-Missing or malformed Save values are errors and do not overwrite saved data.
-
-This complete synthetic Save input changes preferences only:
-
-```json
-{
-  "action": "save",
-  "values": {"duration": "30", "waveform": "Line", "suppression": "false"}
-}
-```
-
-Read them with `input.parse_value::<u16>("duration")`, `input.value("waveform")`
-and `input.parse_value::<bool>("suppression")`, then validate the complete
-`VoiceMessagesConfig`. See the [full handler and output interaction](SDK-Outputs-and-Actions#voice-messages).
-On the separate PR #566 host, discovery exposes `voice_messages` as support only; older hosts reject
-manifests declaring this grant before the handler can run.
-
 ### Additional wrapper fields
 
 These fields are at the top level of the JSON object too. Absent fields decode
@@ -128,6 +101,9 @@ common optional fields above may instead be serialized as `null`.
 | `messaging_settings` | `Option<MessagingSettingsSnapshot>` / object or absent | Loaded account messaging privacy preferences; requires `messaging_settings`. | `input.messaging_settings.as_ref()` |
 | `guild_folders` | `Option<GuildFoldersSnapshot>` / object or absent | Loaded versioned server-folder layout; requires `guild_folders`. | `input.guild_folders.as_ref()` |
 | `action_result` | `Option<ActionResult>` / object or absent | Apply admission result for `tracked_app_action`; requires `action_feedback`. | `input.action_result.as_ref()` |
+| `selected_message_ref` | `Option<SelectedMessageRef>` / object or absent | `channel_id`, `message_id`, `author_id` and, in servers, `guild_id` of the message a `message` action was chosen on. Sent with `selected_message` under the same grant; absent on older hosts and on panel callbacks. Available through `MessageActionInvocation`. Use it to propose actions on that exact message, such as `send_reply`, `set_message_pinned` or `delete_message`. | `input.selected_message_ref.as_ref().map(\|m\| &m.message_id)` |
+| `menu_target` | `Option<MenuTarget>` / object tagged by `kind` or absent | For `user`, `channel`, `server` and `role` actions only, and always present for them: `{"kind":"user","user_id","guild_id"?,"channel_id"?}`, `{"kind":"channel","channel_id","guild_id"?}`, `{"kind":"server","guild_id"}` or `{"kind":"role","guild_id","role_id","user_id"?,"name","color"}`. Role actions appear when a role in a member's profile is right-clicked; `user_id` is that member, and `name` and `color` (`0xRRGGBB`, `0` for none) are what its chip shows. Requires `context_menus`. Other targets carry IDs only; read details through your other grants. Available through `MenuInvocation`. | `match &input.menu_target { Some(MenuTarget::User { user_id, .. }) => …, _ => … }` |
+| `hook` | `Option<Hook>` / string or absent | Preview. `"draft"` on calls to the `draft` action after the draft pauses, together with the current `composer` text; absent on ordinary actions. Requires `composer` and `composer_status`. Available through `HookInvocation`. | `input.hook == Some(Hook::Draft)` |
 | `tick_ms` | `Option<u64>` / integer or absent | Elapsed milliseconds since this plugin was enabled for the session. Present only on preview `tick` calls through `TickInvocation`. | `input.tick_ms` |
 
 A tick is completion-paced with a 250 ms minimum delay and runs only when the shared
@@ -147,8 +123,9 @@ can be inspected without decoding a newer capability/event enum.
 | --- | --- | --- | --- |
 | `api_version` | `u32` / integer | Current buffer/JSON ABI version, `1`. | `host.api_version` |
 | `sdk_revision` | `u32` / integer | Current discovery schema revision, `1`; not a release or protocol compatibility claim. | `host.sdk_revision` |
-| `capabilities` | `Vec<String>` / array of strings | Host-supported capability names (54 currently), not this plugin's granted capabilities. | `host.supports("rich_presence")` |
+| `capabilities` | `Vec<String>` / array of strings | Host-supported capability names (62 currently), not this plugin's granted capabilities. | `host.supports("composer_status")` |
 | `app_events` | `Vec<String>` / array of strings | Host-supported app-event names (21 currently), not an event subscription or delivery guarantee. | `host.supports_event("typing")` |
+| `interface_tweaks` | `Vec<String>` / array of strings, empty on older hosts | Interface tweak names this host honors: `static_typing_indicator`, `plain_profiles`, `expanded_roles`, `hidden_request_counts`, `one_ping_per_direct_message`, `hidden_blocked_messages`, `hidden_profile_notes`, `large_stream_preview`, `double_click_reply_edit`, `single_open_folder`, `forum_list_view`, `forum_gallery_view`, `forum_sort_by_activity`, `forum_sort_by_creation`, `silent_typing`, `typing_role_colors`, `user_mention_role_colors`, `gif_favorites_first`, `direct_upload_button`. | `host.supports_tweak("forum_list_view")` |
 
 A supported capability still needs to be declared and explicitly granted. Older
 hosts reject unknown required manifest capabilities **before** a handler can run;
@@ -197,7 +174,6 @@ account snapshot or grant-dependent data:
       "storage",
       "deleted_messages",
       "image_sharing",
-      "image_compression",
       "appearance",
       "message_events",
       "app_context",
@@ -219,7 +195,16 @@ account snapshot or grant-dependent data:
       "channel_details",
       "data_events",
       "message_details",
-      "relationships"
+      "relationships",
+      "external_navigation",
+      "context_menus",
+      "interface_tweaks",
+      "interface_ui",
+      "start_screen",
+      "local_messages",
+      "background_effects",
+      "message_alternatives",
+      "composer_status"
     ],
     "app_events": [
       "ready",
@@ -254,18 +239,19 @@ Declare at most one action with `surface: "message_event"` and request
 `message_events`. Eligible changes come from the active, accessible conversation
 after the host accepts them into its timeline. Updates and deletes require an
 already-loaded message. History loads, search results and other conversations
-do not generate this event. Ephemeral messages are excluded. An active DM or
-private channel can supply ordinary message text after this grant.
+do not generate live changes. A Preview `message_alternatives` provider may
+also receive `shown` when a loaded text message enters the viewport. Ephemeral
+messages are excluded. An active DM or private channel can supply ordinary text.
 
 In the following table, `event` is a borrowed `MessageEvent`.
 
 | Wire field | SDK Rust / JSON type | Meaning and when supplied | Reading it |
 | --- | --- | --- | --- |
-| `kind` | `MessageEventKind` / string | Required: `create`, `update` or `delete`. Rust variants are `Create`, `Update`, `Delete`. | `event.kind == MessageEventKind::Create` |
+| `kind` | `MessageEventKind` / string | Required: `create`, `update`, `delete` or `shown` (Preview alternative providers only). | `event.kind == MessageEventKind::Create` |
 | `channel_id` | `String` / string | Required ID of the active conversation. | `event.channel_id.as_str()` |
 | `message_id` | `String` / string | Required ID of the affected message. | `event.message_id.as_str()` |
-| `author_id` | `Option<String>` / string or absent | Required for create; may be absent on update; always absent on delete. Missing author means unknown, not the current user. | `event.author_id.as_deref()` |
-| `content` | `Option<String>` / string or absent | Required for create; supplied on update when a text patch is included; always absent on delete. At most 16 KiB of UTF-8. | `event.content.as_deref()` |
+| `author_id` | `Option<String>` / string or absent | Required for create and shown; may be absent on update; always absent on delete. Missing author means unknown, not the current user. | `event.author_id.as_deref()` |
+| `content` | `Option<String>` / string or absent | Required for create and shown; supplied on update when a text patch is included; always absent on delete. At most 16 KiB of UTF-8. | `event.content.as_deref()` |
 
 An update without `content` says nothing about text. `"content": ""` explicitly
 reports empty text. A delete never contains the deleted text. Message events

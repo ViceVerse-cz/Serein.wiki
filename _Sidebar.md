@@ -29,6 +29,4 @@
 - [Test and package](Testing-and-Packaging)
 - [Publish to the catalog](Publishing-to-the-Community-Catalog)
 
-[Serein source](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f)
-
-- [OpenRouter auto replies (PR #671 preview)](SDK-Outputs-and-Actions#openrouter-auto-replies-preview)
+[Serein source](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e)

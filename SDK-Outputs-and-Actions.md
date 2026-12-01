@@ -1,11 +1,10 @@
-> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
+> **Preview SDK — merged to main at 912dba1f, not yet released**
+> Source: [Serein `912dba1f9278`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e).
 
 # Outputs and host actions
 
 **On this page**
 
-- [OpenRouter auto replies (separate PR #671 preview)](#openrouter-auto-replies-preview)
 - [Choose the Rust result type](#choose-the-rust-result-type)
 - [Every output field](#every-output-field)
 - [Missing, null and empty values](#missing-null-and-empty-values)
@@ -23,6 +22,7 @@
   - [Audio settings and local playback](#audio-settings-and-local-playback)
   - [Calls, streams and camera](#calls-streams-and-camera)
 - [Open conversations, profiles and search](#open-conversations-profiles-and-search)
+- [Open an external HTTPS URL (Preview)](#open-an-external-https-url-preview)
 - [All 18 AppView values](#all-18-appview-values)
 - [Show a local notice or copy text](#show-a-local-notice-or-copy-text)
 - [Control the current call](#control-the-current-call)
@@ -32,10 +32,12 @@
 - [Custom Rich Presence](#custom-rich-presence)
   - [CustomRichPresence fields](#customrichpresence-fields)
   - [Native preview and persistence](#native-preview-and-persistence)
-- [Voice Messages](#voice-messages)
-  - [Complete configuration interaction](#complete-configuration-interaction)
 - [API proxy (preview)](#api-proxy-preview)
-- [Photo compression (preview)](#photo-compression-preview)
+- [Start screen (preview)](#start-screen-preview)
+- [Local message previews (Preview)](#local-message-previews-preview)
+- [Message alternatives (Preview)](#message-alternatives-preview)
+- [Where menu, toolbar and composer actions appear (Preview)](#where-menu-toolbar-and-composer-actions-appear-preview)
+- [Composer status (Preview)](#composer-status-preview)
 
 
 A handler returns a result describing what Serein should display or do. Some
@@ -100,17 +102,51 @@ The Rust paths below are relative to `AppOutput`. When using the original
 
 | JSON field / Rust field | Value and required capability | When it takes effect |
 | --- | --- | --- |
-| `openrouter_auto_reply` / `OpenrouterAutoReplyOutput.openrouter_auto_reply` | Boolean, default `false`; separate `openrouter_auto_reply` grant. Separate [PR #671 preview](#openrouter-auto-replies-preview). | Only `activation` may return `true`. Enables the host editor/service; the user must select DMs, save credentials and explicitly start in native settings. Does not itself start requests or sends. |
 | `replacement` / `output.replacement` | Optional string; `composer`. The invocation must actually contain composer text. | **Apply to Draft** replaces the original, still-unchanged draft. It never sends a message. |
 | `rich_presence` / `RichPresenceOutput.rich_presence` | Optional `RichPresenceUpdate`; `rich_presence` grant. | Explicit panel/activation Set or Clear updates the contribution; omission leaves it unchanged. See [Custom Rich Presence](SDK-Outputs-and-Actions#custom-rich-presence). |
-| `voice_messages` / `VoiceMessagesOutput.voice_messages` | Separate PR #566 only; optional `VoiceMessagesConfig`; `voice_messages` grant. | Panel/activation config enables/configures the native recorder; omission preserves the contribution. No capture or sending occurs. See [Voice Messages](SDK-Outputs-and-Actions#voice-messages). |
 | `panel` / `output.panel` | Array of native `Element` values; no separate panel capability. | A foreground result displays it. Message/app event handlers must return no elements. Activation does not display returned panels. |
 | `storage` / `output.storage` | Optional opaque UTF-8 string; `storage`. | A valid foreground or event result replaces the plugin's saved value before result approval. Activation can read storage but this build does not persist its returned storage. |
 | `appearance` / `output.appearance` | Optional `Theme` object; `appearance`. | An accepted result updates the plugin's appearance overlay immediately, including activation and event results. Preview `tick` results are eased from the currently displayed colors. No Apply button is involved. |
+| `interface_tweaks` / `InterfaceTweaksOutput.interface_tweaks` | Optional array of `InterfaceTweak` names, each at most once; `interface_tweaks` grant. | An `activation` or `panel` result replaces the plugin's tweaks; omission leaves them unchanged and an empty array turns them off. The host applies a tweak while any enabled plugin requests it. `static_typing_indicator` stills typing dots, `plain_profiles` ignores members' profile theme colors `expanded_roles` lists every role in profiles `hidden_request_counts` keeps pending friend and message request counts off the Home button, the Pending tab and the message-request group, `one_ping_per_direct_message` alerts once per direct or group conversation until you read through that message, `hidden_blocked_messages` leaves blocked users' messages out of conversations, `hidden_profile_notes` leaves your private note out of profiles (the user menu still edits it) and `large_stream_preview` doubles the stream preview shown on hovering a live participant, `double_click_reply_edit` makes double-clicking a message's blank space edit your own message or reply to someone else's, in place of the double-click reaction. Save the user's choice in `storage` and return it again from activation, which runs each time the plugin loads. |
+| `interface_ui` / `InterfaceUiOutput.interface_ui` | Optional `InterfaceUi` object (`nodes` row array, optional `window`, optional `dock` item array, optional `add_server` flag, optional `controls` array, optional `size` object); `interface_ui` grant; a row's `native` join also needs `voice_connect`. | Every activation, panel or event result restates the plugin's interface: `Some` replaces the main panes with the row tree, `None` restores the normal layout. Rows carry `id` (opaque row identifier; a row without `native` and with an empty id is inert), `indent`, `icon`, `text`, `badge`, `emphasis`, `selected`, `tint` and optional `native`. Clicks invoke the plugin's declared `interface_click` action (surface `panel`) with `values["id"]` set to the row id and `double_clicked` true for double clicks; Enter on a focused row or dock item is the primary open action and also sets `double_clicked` (as in file managers), while Space on a focused item is a single click; without that declared action rows and dock items are inert. These two rules apply to rows without `native`: a native join row, even with an empty `id` or without a declared `interface_click`, joins through its own target and grant checks below, and routes the click only when it has an id and the action is declared. `native` `{"type":"join_voice","channel_id":"30"}` makes the row a native join: the host labels it with that loaded voice channel's real name (the plugin's `text` is ignored) and, when the plugin holds `voice_connect`, its double click or Enter joins through the client's own join path with the current mute and deafen state, including the confirmation before leaving another call. There is no Apply step: the double-clicked row, carrying the host's own label, is the confirmation. The click still reaches `interface_click` as usual; without the grant only the click routes. A native row whose channel is unknown, not a voice channel or not viewable keeps the plugin's `text` and stays inert (neither joining nor routing). `window` shows one native window beside the tree: `{"kind":"call"}` is the active call's stage (empty without a call or once its channel is no longer viewable), `{"kind":"chat","channel_id":"20"}` selects that channel and shows its native conversation view with its composer; an unknown or inaccessible channel shows nothing until it loads and becomes viewable, native navigation afterwards (links, invites, the conversation switcher) moves the window to the newly selected conversation, and sending keeps the ordinary send rules. Omitted shows no window. `dock` lists small items at the left of the tree pane's bottom control row, in order: each carries `id`, `label`, optional `guild_id` and `selected`; the host paints the loaded server's icon (or the label's initials when unknown), shows `label` on hover, marks `selected` with an accent ring, and routes clicks exactly like row clicks through the same `interface_click` action. `add_server` appends the client's own add-a-server button after the dock items; it opens the native join/create flow directly and is never routed to the plugin. `controls` lists the native buttons at the right of that row, left to right, from `disconnect`, `mute`, `deafen` and `settings`; each is the account card's own button with its usual command, never routed to the plugin. `disconnect` shows only during a call, and the host always appends `settings` when it is missing, so the user can still reach the extension settings to turn the plugin off; an omitted or empty list shows only `settings`. `size` `{"width":360,"height":640}` asks for that window size in logical pixels while the layout shows: the host centers the window on its monitor (clamped to it) and restores the previous size, position and maximized state when the layout ends or stops asking, never saving the requested size; omitted keeps the current window. Bounds: 512 rows, 1-256-byte row text, 1-32-byte badges, unique 1-64-byte ids across rows and dock items, indent 0-8, chat `channel_id` 1-20 decimal digits, at most 64 dock items with 1-64-byte ids and 1-256-byte labels and `guild_id` 1-20 decimal digits, no repeated `controls`, native `channel_id` 1-20 decimal digits, `size` width 200-1600 and height 200-1200; row text, badges and dock labels must be printable (no control characters, not only whitespace); invalid trees are rejected like other invalid outputs. |
+| `start_screen` / `StartScreenOutput.start_screen` | Optional `StartScreen` object or `null`; `start_screen` grant. | Preview. Only an `activation` or `panel` result may carry it, a `null` included. A value replaces this plugin's start screen, `null` clears it and omission leaves it unchanged. The host keeps the accepted value in one device-level file and shows it on the connecting screen from the next launch on, before any account loads; when several plugins set one, the lowest plugin id wins. The screen's pre-rendered `images`, then its optional `title` and `subtitle`, replace the logo and the default copy, and an optional `window` size applies while it shows; the progress bar and **Use a different account** always stay. Invalid screens are rejected like other invalid outputs. See [Start screen](SDK-Outputs-and-Actions#start-screen-preview) for the image format. |
+| `composer_status` / `ComposerStatusOutput.composer_status` | Optional string, at most 64 UTF-8 bytes without control characters; `composer` and `composer_status` grants. | Preview. Only a `draft` hook result may carry it, and a `draft` result may carry nothing else. Text replaces this plugin's status beside the composer; empty text clears it. Results for an old draft, channel or account are discarded. See [Composer status](SDK-Outputs-and-Actions#composer-status-preview). |
 | `preserve_deleted_messages` / `output.preserve_deleted_messages` | Boolean, default `false`; `deleted_messages` is required for `true`. | Only an `activation` action may enable host retention of already-loaded deleted messages. |
-| `image_compression` / `ImageCompressionOutput.image_compression` | Optional `ImageCompression` (`max_edge: u32`, 256–2048; `jpeg_quality: u8`, 40–95); requires `image_compression`. Absent retains the policy. | Activation/panel output updates this enabled plugin's policy after capability consent, without a second Apply dialog. Disable/remove/revoke to stop new selections using it. |
 | `image_sharing` / `output.image_sharing` | Boolean, default `false`; `image_sharing` is required for `true`. | Legacy compatibility field, validated only for an `activation` action with the grant. It no longer changes host behavior: emoji/sticker image fallback is built in. |
 | `effects` / `effects` | Array containing at most one `HostEffect`; its capability is checked separately. | The native result describes the action. It runs only after its **Apply** button is clicked and current access is rechecked. |
+| `background_effects` / `BackgroundEffectsOutput.background_effects` | Array containing at most one `HostEffect::AppAction`; `background_effects` grant plus the action's own capability. | Only `message_event` and `app_event` results. The action must be `set_server_notifications`, `set_channel_mute`, `set_channel_notifications`, `set_guild_hide_muted` or `set_conversation_muted`; the host applies it on the next frame without an Apply button, rechecks the grant and current access, and drops it if the account or conversation changed. A change that leaves the known setting as it is (including muting an already muted channel or conversation) is skipped, so restating a setting on every event sends no request. At most 16 changes wait at once; more are dropped. A rejected or dropped change is reported in the extension status line. |
+
+`single_open_folder` (Preview) closes the other expanded server folders when toggling
+a folder leaves several open. It does not change how folders are displayed or open
+folders when switching servers.
+
+Forum defaults (Preview) let an enabled plugin choose the initial layout
+(`forum_list_view` or `forum_gallery_view`) and ordering (`forum_sort_by_activity`
+or `forum_sort_by_creation`) independently. List and activity win when both
+options on their axis are requested. Readers can still use **Sort & View** after
+opening a forum. These tweaks do not change the server's settings.
+`silent_typing` (Preview) stops draft edits from sending outbound typing indicators.
+It does not change the draft, incoming typing indicators or message sending.
+`typing_role_colors` (Preview) paints each named typist in the typing indicator in the
+color of their highest colored role, from the loaded member list's current assignments.
+Colors are adjusted for contrast against the conversation background like message author
+names. Direct messages, unnamed typists and people without a known colored role keep the
+default color; the wording, counts and dots do not change, and no extra requests are made.
+`user_mention_role_colors` (Preview) colors user mentions in messages and compact
+reply previews with the mentioned member's highest colored role, reusing the
+role-mention contrast treatment. It uses only role data already loaded for that
+server: your own current roles, or the member's row in that conversation's loaded
+member list or member search results, and starts no extra member requests. Direct
+messages and members without known roles keep the ordinary mention colors; the
+mention label and profile target do not change.
+`gif_favorites_first` (Preview) makes a fresh click on the composer's GIF button
+open saved GIFs instead of the categories. It does not replace an in-progress
+search or change how explicit searches open.
+`direct_upload_button` (Preview) makes a primary click on the composer's attachment
+button open the file chooser when files can be attached. Right-click and keyboard
+activation (Enter or Space) still open the add menu; if only polls are available,
+a click opens the menu as before. Nothing is uploaded or sent without the usual
+user actions.
 
 Closing a result discards its pending app/draft proposal. It does not undo
 storage or appearance updates already accepted from that invocation. A panel's
@@ -125,8 +161,8 @@ own button runs another handler; it is different from the host's Apply button.
 | `appearance` | Leave this plugin's current overlay unchanged. | `{}` removes this plugin's overrides, exposing the underlying theme and other overlays. |
 | `panel` | Omitted means `[]`; `null` is invalid. | `[]` supplies no panel elements; it is not a command to close a foreground result. |
 | `effects` | Omitted means `[]`; `null` is invalid. | `[]` makes no app proposal. |
-| `voice_messages` | Leave this plugin's recorder contribution unchanged. | `{}` is invalid; all three typed config fields are required. Disable revokes the option. |
 | Activation booleans | Omitted means `false`; `null` is invalid. | `false` does not enable the feature in an activation result. These are not runtime toggle commands for other surfaces. |
+| `start_screen` | Omitted leaves this plugin's start screen unchanged; `null` clears it. | `{}` sets a screen without images or text: only the progress bar and **Use a different account** remain. |
 
 Every returned appearance object replaces the previous object from that plugin;
 it is not a patch to the plugin's old overlay. Omitted theme fields inherit from
@@ -135,7 +171,7 @@ a normal action and restore the overlay from activation's storage input. See the
 [theme API](Creating-a-Theme) for palette and style fields.
 
 The preview `tick` surface accepts only `appearance`; panels, storage writes,
-replacements, activation booleans, rich presence, voice-message config and host effects are rejected.
+replacements, activation booleans, rich presence and host effects are rejected.
 
 A complete immediate appearance result with the `appearance` grant is:
 
@@ -180,6 +216,7 @@ Follow an operation for its fields, example and additional checks.
 | `open_profile` | `navigation` | [Open a known user's profile](SDK-Outputs-and-Actions#open-conversations-profiles-and-search) |
 | `jump_to_message` | `navigation` | [Jump to a message](SDK-Outputs-and-Actions#open-conversations-profiles-and-search) |
 | `search` | `navigation` | [Search the current conversation](SDK-Outputs-and-Actions#open-conversations-profiles-and-search) |
+| `open_external_link` (nested in `app_action`) | `external_navigation` | [Open a reviewed external HTTPS URL](SDK-Outputs-and-Actions#open-an-external-https-url-preview) |
 | `notice` | `local_notices` | [Show a local notice](SDK-Outputs-and-Actions#show-a-local-notice-or-copy-text) |
 | `copy_text` | `clipboard_write` | [Copy text to the clipboard](SDK-Outputs-and-Actions#show-a-local-notice-or-copy-text) |
 | `set_voice` | `voice_control` | [Set mute and deafen](SDK-Outputs-and-Actions#control-the-current-call) |
@@ -320,7 +357,7 @@ permissions, loaded details and pending-operation checks apply again at Apply.
 {"effects":[{"type":"app_action","action":{"type":"create_thread","channel_id":"20","name":"Release discussion","message_id":"200"}}]}
 ```
 
-The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/app-actions/src/lib.rs)
+The [Conversation Actions example](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/app-actions/src/lib.rs)
 provides a complete native form, handler and manifest for these operations.
 It checks that its form's conversation still matches the current snapshot;
 Serein independently validates the resulting proposal.
@@ -340,6 +377,7 @@ native permissions and pending operations.
 | `set_channel_mute` / `SetChannelMute` | `channel_id`: ID; `duration_seconds`: `null` or integer | `channel_control`; `null` unmutes, `0` mutes until changed, or use 900, 3600, 10800, 28800 or 86400 seconds. |
 | `set_channel_notifications` / `SetChannelNotifications` | `channel_id`: ID; `level`: integer 0–3 | `channel_control`; set the native notification level for a channel or post. |
 | `set_guild_hide_muted` / `SetGuildHideMuted` | `guild_id`: ID; `hide`: boolean | `channel_control`; show or hide muted channels in a loaded server. |
+| `set_server_notifications` / `SetServerNotifications` | `guild_id`: ID; optional `level` (0 all, 1 mentions, 2 nothing, 3 server default), `muted`, `suppress_everyone`, `suppress_roles` booleans; at least one field | `channel_control`; change your own notification settings for a loaded server; omitted fields stay unchanged. |
 | `create_channel` / `CreateChannel` | `guild_id`: ID; `name`: string; `kind`: `"text"`, `"voice"` or `"forum"` | `channel_control`; create a server channel through a currently manageable server channel. |
 | `create_category` / `CreateCategory` | `guild_id`: ID; `name`: string | `channel_control`; create a category. |
 | `duplicate_channel` / `DuplicateChannel` | `channel_id`: ID; `name`: string | `channel_control`; duplicate a manageable channel with the supplied name. |
@@ -525,8 +563,8 @@ field, so JSON `null` is invalid.
 | `output_percent` | `Option<u16>` / integer or null | Output gain, 0-200 percent. |
 | `push_to_talk` | `Option<bool>` / boolean or null | Set the native push-to-talk preference. |
 | `input_profile` | `Option<String>` / string or null | `voice_isolation`, `studio` or `custom`. |
-| `suppression` | `Option<String>` / string or null | `off`, `rnnoise` or `webrtc`. |
-| `suppression_level` | `Option<u8>` / integer or null | Suppression level, 0-3. |
+| `suppression` | `Option<String>` / string or null | `off`, `rnnoise`, `webrtc`, `deepfilternet` or `auto` (DeepFilterNet, or RNNoise when the device is too busy for it). |
+| `suppression_level` | `Option<u8>` / integer or null | Suppression strength, 0-3 (low through very high). Applies to `webrtc`, `deepfilternet` and, while it runs DeepFilterNet, `auto`; stored but unused with `off`, `rnnoise` or an `auto` session that moved to RNNoise. |
 | `echo_cancellation` | `Option<bool>` / boolean or null | Enable/disable echo cancellation. |
 | `automatic_gain` | `Option<bool>` / boolean or null | Enable/disable automatic gain. |
 | `sensitivity_db` | `Option<i16>` / integer or null | Microphone gate threshold, -80 through 0 dB. |
@@ -646,6 +684,33 @@ Search the active conversation:
 Navigation, profile and search views may load ordinary service data after Apply.
 They do not give Wasm a network API or a search-results callback. Channel/Home
 navigation also respects the native guard for unfinished server-settings edits.
+
+### Open an external HTTPS URL (Preview)
+
+A plugin with the separate `external_navigation` grant can return
+`AppAction::OpenExternalLink { url: String }` nested in `app_action`. The
+complete JSON for a translation workflow could be:
+
+```json
+{"effects":[{"type":"app_action","action":{"type":"open_external_link","url":"https://translate.google.com/?sl=auto&tl=en&op=translate&text=Synthetic%20text"}}]}
+```
+
+The URL is an absolute HTTPS URL, at most 2,048 UTF-8 bytes, with a host, no
+credentials, no backslashes or control characters, and no non-default port. An
+explicit `:443` is normalized away. Serein validates the URL before displaying
+the proposal and again at Apply. The complete URL
+is shown to the user. Apply hands it to the normal native external-link flow,
+including the user's confirmation setting; it never performs an HTTP request in
+Wasm or in the extension worker. The operating system and browser establish the
+connection, so this action does **not** provide Serein's catalog download
+public-IP/DNS pinning. Sensitive text included in the URL is shared with that site
+after the user approves navigation.
+
+Returning this action from an activation, message-event or app-event result is
+rejected. Use a foreground `message`, `composer` or `panel` action; read grants
+such as `selected_message` remain separate. A result may contain only this one
+proposal and cannot also replace the draft. **Preview SDK — PR #937, not yet
+released; older hosts reject the capability and nested action.**
 
 ### All 18 AppView values
 
@@ -900,8 +965,8 @@ The user must also enable Serein's activity-sharing preference. A saved Set is
 pending while sharing is off; the extension grant does not enable that preference.
 Account changes, revocation, disable and logout retire the contribution. Among
 enabled plugins with valid contributions, the first plugin in ascending ID order
-wins, within the existing eight-plugin limit. Custom presence takes priority over
-detected game/IPC activity; clearing it lets the current detected activity resume.
+wins. Custom presence takes priority over detected game/IPC activity; clearing
+it lets the current detected activity resume.
 Invisible/offline visibility and Gateway readiness still gate publication.
 The Gateway presence payload is capped at 4 KiB. If combining Spotify with the
 custom activity would exceed that bound, Spotify is omitted for that update while
@@ -970,112 +1035,7 @@ External artwork URLs go through Discord's image proxy; Wasm and Serein do not
 fetch the caller's URL directly. Metadata or artwork failures clear the outgoing
 custom activity and report an error; users can revise and reapply. Button/text/
 image links and other rich fields depend on Discord's handling of this unofficial
-client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins/custom-rpc).
-
-### Voice Messages
-
-> **Separate PR #566 host/SDK only.** This recorder API is not implemented in
-> the photo-compression branch. Use [the pinned PR #566 source](https://github.com/ViceVerse-cz/Serein/tree/97d419515e427a885af41683857bb247a0abed7e)
-> for the types, snippets, build commands and native recorder behavior in this section.
-
-> **Preview SDK — PR #566, not yet released.** Live Discord interoperability is
-> unverified. Use the separate pinned PR #566 host/SDK above.
-
-Declare `voice_messages` and obtain explicit consent. The opt-in wrapper
-`VoiceMessagesOutput { output: Output, voice_messages: Option<VoiceMessagesConfig> }`
-flattens into ABI v1 JSON. It preserves original SDK `Output` literals and compiled
-plugins, and adds no Wasm imports. Only `panel` and `activation` actions can
-return a configuration; message, composer, event and tick actions are rejected.
-Older hosts reject the unknown required capability at import/enable.
-
-| Configuration field | Rust / JSON type | Meaning and bound |
-| --- | --- | --- |
-| `max_duration_seconds` | `u16` / integer | Required ceiling for a new recording, 5 through 120 inclusive; default 120 |
-| `waveform_style` | `WaveformStyle` / string | Required `Bars` / `"bars"` or `Line` / `"line"`; default Bars; changes native visualization only |
-| `noise_suppression` | `bool` / boolean | Required recorder suppression preference; default true; does not change ordinary call settings |
-
-`VoiceMessagesConfig::validate()` reports duration errors. The host revalidates
-the result's range, grant and action surface. Unknown config fields, missing
-fields and invalid types/style names are rejected. Omitted or null `voice_messages`
-means preserve the contribution; it is not a recorder-disable command. Successful
-activation restores preferences but does not persist activation output storage.
-Panel Save can save preferences with the independent `storage` capability and
-immediately apply them to **new** recordings. There is no additional host Apply
-for this settings contribution. It never starts the microphone or sends a clip.
-
-The host exposes **Record voice message** in the composer's **+** menu only while
-the account has an enabled, granted, successful contribution. If several plugins
-contribute, the first in ascending plugin-ID order wins, within the existing
-eight-plugin limit. Disable, lost consent, account changes and logout revoke the
-option. Native recording/review/send obey current conversation access, mute,
-push-to-talk and OS device permission gates. Cancel, navigation, disable, logout
-and call teardown release capture. Each encoded Ogg/Opus clip remains in session
-memory, capped at 120 seconds and 8 MiB; native capture buffers are bounded
-separately. Neither bytes nor device lists enter Wasm or plugin storage. The
-composer menu opens an idle recorder dialog; native **Record** starts capture,
-**Stop** finishes it, and **Send** after review authorizes the ordinary upload
-path. No background or generic `HostEffect` can start recording or send audio.
-
-#### Complete configuration interaction
-
-Declare panel action `save`, activation action `activate`, and capabilities
-`voice_messages` and `storage`. For this synthetic input:
-
-```json
-{"action":"save","values":{"duration":"30","waveform":"Line","suppression":"false"}}
-```
-
-The following complete handler validates Save values and restores saved valid
-settings on activation. Invalid input returns no configuration or storage write.
-
-```rust
-use serein_extension_sdk::{Invocation, VoiceMessagesConfig, VoiceMessagesOutput, WaveformStyle};
-
-fn handle(input: Invocation) -> VoiceMessagesOutput {
-    if input.action == "activate" {
-        let config = match input.storage_json::<VoiceMessagesConfig>() {
-            Ok(None) => VoiceMessagesConfig::default(),
-            Ok(Some(config)) if config.validate().is_ok() => config,
-            _ => return VoiceMessagesOutput::default(),
-        };
-        return VoiceMessagesOutput { voice_messages: Some(config), ..Default::default() };
-    }
-    if input.action != "save" { return VoiceMessagesOutput::default(); }
-    let (Ok(Some(duration)), Ok(Some(suppression))) = (
-        input.parse_value::<u16>("duration"), input.parse_value::<bool>("suppression")
-    ) else { return VoiceMessagesOutput::default(); };
-    let style = match input.value("waveform") {
-        Some("Bars") => WaveformStyle::Bars,
-        Some("Line") => WaveformStyle::Line,
-        _ => return VoiceMessagesOutput::default(),
-    };
-    let config = VoiceMessagesConfig {
-        max_duration_seconds: duration, waveform_style: style, noise_suppression: suppression,
-    };
-    if config.validate().is_err() { return VoiceMessagesOutput::default(); }
-    let mut output = VoiceMessagesOutput::default();
-    if output.output.set_storage_json(&config).is_ok() { output.voice_messages = Some(config); }
-    output
-}
-serein_extension_sdk::export!(handle);
-```
-
-It returns this complete output, applied as a preference contribution after host
-validation without capturing audio:
-
-```json
-{
-  "replacement": null,
-  "panel": [],
-  "storage": "{\"max_duration_seconds\":30,\"waveform_style\":\"line\",\"noise_suppression\":false}",
-  "voice_messages": {"max_duration_seconds":30,"waveform_style":"line","noise_suppression":false}
-}
-```
-
-The [Voice Messages catalog plugin](https://github.com/ViceVerse-cz/Serein/blob/97d419515e427a885af41683857bb247a0abed7e/extensions/plugins/voice-messages/src/lib.rs)
-adds the full native form, passive Open, diagnostics and explicit Save repair for
-corrupt storage. Synthetic native/sandbox tests verify config and bounds, not
-OS microphone behavior or cross-client Discord acceptance.
+client. See the [Custom Rich Presence example](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e/extensions/plugins/custom-rpc).
 
 ### API proxy (preview)
 
@@ -1104,118 +1064,144 @@ SOCKS and PAC are unsupported. Saved invalid configuration should trap during
 activation rather than silently return Direct; the host then blocks initial API
 routing and preserves an already configured route during reload.
 
-### Photo compression (preview)
+### Start screen (preview)
 
-The `photo-compression` plugin partially implements attachment compression:
-JPEG and opaque, nonanimated PNG photos only. Video, GIF/APNG, WebP,
-transparency, HDR, oversized inputs and failed or unhelpful conversions retain
-the original. The host processes picker, drop and pasted files outside rendering.
-File bytes, paths and metadata never enter Wasm. Original disk files are unchanged;
-compressed selections display their new `.jpg` name and size. Remove a selection,
-disable the plugin and reselect to use its original. Disabling or changing the policy cancels pending compression selections.
-Selections already prepared stay reviewable; remove/reselect to replace them. Compression removes
-metadata, applies decoded EXIF orientation, and can lose detail. Sending remains
-explicit and ordinary upload limits apply. Smaller output may still exceed a limit.
+> **Preview capability.** `start_screen` requires a host built from this change;
+> it is not implied by ABI version 1.
 
-Declare `image_compression` and an activation action `enable`. JSON input
-`{"action":"enable"}` returns
-`{"image_compression":{"max_edge":1280,"jpeg_quality":80}}`:
+Declare `start_screen` and return `StartScreenOutput { output: Output, start_screen:
+Option<Option<StartScreen>> }` from the plugin's `activation` action or a `panel`
+action, exported with `export!(handle)` as usual. The wrapper flattens into the
+normal output JSON. `Some(Some(screen))` replaces this plugin's start screen,
+`Some(None)` (JSON `null`) clears it and `None` (omitted) leaves it unchanged. Call
+`StartScreen::validate()` before returning a screen; the host validates it again.
 
-```rust
-use serein_extension_sdk::{ImageCompression, ImageCompressionOutput, Invocation};
-fn handle(input: Invocation) -> ImageCompressionOutput {
-    if input.action != "enable" { return ImageCompressionOutput::default(); }
-    ImageCompressionOutput {
-        image_compression: Some(ImageCompression { max_edge: 1280, jpeg_quality: 80 }),
-        ..Default::default()
-    }
+The host draws nothing of its own design. A plugin screen replaces the client logo,
+the welcome title and the connection stage: its `images` stack top to bottom, flush
+and centered, then `title` and `subtitle` follow as plain text in the client's
+normal font. The progress bar and **Use a different account**, with the space below
+it, always stay. The host reads the screen from the device before any account loads,
+so it shows from the next launch on, without running Wasm.
+
+| Field | Rust / JSON type | Meaning and bounds |
+| --- | --- | --- |
+| `images` | `Vec<StartImage>` / array, default empty | At most 4 images, top to bottom |
+| `title` | `Option<String>` / string | 1-64 bytes without control characters |
+| `subtitle` | `Option<String>` / string | 1-128 bytes without control characters |
+| `window` | `Option<StartWindow>` / object | `width` 240-1,600 and `height` 240-1,200 logical pixels; omitted keeps the window as it is |
+| Image `width`, `height` | `u16` / number | 1-160 cells each |
+| Image `palette` | `Vec<String>` / array | 1-3 colors for cell values 1, 2 and 3: `#RRGGBB`, `#RRGGBBAA` (alpha last), or `accent` / `accent:AA` for the client's current accent color (the one its progress bar uses) at full or `AA` hex opacity. Accent entries follow the user's theme and re-color when it changes |
+| Image `frames` | `Vec<String>` / array | 1-120 frames, each the standard base64 of one packed frame |
+| Image `fps` | `u8` / number, default 12 | 1-30 frames per second when there are two or more frames; a single frame ignores it |
+| Image `cell` | `u8` / number, default 3 | 1-8 logical pixels per cell |
+
+Every cell is a 2-bit value: `0` is transparent and `1`, `2` and `3` select the
+first, second and third palette color; a value past the end of the palette is
+transparent too. A frame lists its `width × height` cells row by row from the top
+left, without row padding, four cells per byte with the first cell in the two most
+significant bits: `byte = c0 << 6 | c1 << 4 | c2 << 2 | c3`. When the cell count is
+not a multiple of four, the last byte is padded with zero bits, so a frame is exactly
+`ceil(width × height / 4)` bytes. Those bytes are encoded as standard base64
+(alphabet `A-Z a-z 0-9 + /`, `=` padding, no line breaks); a frame that decodes to
+any other length is invalid. All frames of all images together may hold at most
+160 KiB (163,840 bytes) before base64.
+
+One frame is a still image. More frames loop from the first, each shown for
+`1 / fps` seconds counted from when the screen appears. Images draw at `cell` logical
+pixels per cell, rounded to whole physical pixels. When they do not fit the window's
+width, or the height left above the text, bar and button, the host scales all of them
+down by the same factor, keeping whole physical pixels per cell until a cell would be
+smaller than one. `window` resizes the window while the start screen shows: the host
+clamps it to the monitor, centers it and never saves it as the window size, then
+restores the previous size, position and maximized state after the screen ends,
+unless the `size` of an [`interface_ui`](SDK-Outputs-and-Actions#every-output-field) layout takes over first.
+
+This complete result shows a two-color 4×2 image of two frames at 4 frames per
+second and 8 logical pixels per cell, above a title, in a 360×480 window. Frame
+`aRQ=` is the bytes `0x69 0x14`, the cells `1 2 2 1` over `0 1 1 0`; frame `lig=`
+is `0x96 0x28`, the cells `2 1 1 2` over `0 2 2 0`:
+
+```json
+{
+  "start_screen": {
+    "images": [
+      {
+        "width": 4,
+        "height": 2,
+        "palette": ["#5865f2", "#ffffff80"],
+        "frames": ["aRQ=", "lig="],
+        "fps": 4,
+        "cell": 8
+      }
+    ],
+    "title": "Loading",
+    "window": {"width": 360, "height": 480}
+  }
 }
-serein_extension_sdk::export!(handle);
 ```
 
-The [configurable source plugin](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins/photo-compression/src/lib.rs)
-also declares `storage` and `configure`/`apply` panel actions. Edit edge/quality,
-then press **Apply to next photo selections**. Invalid values leave the policy
-and storage unchanged. Storage uses ordinary bounded plugin persistence. Failed,
-disabled or revoked plugins supply no policy; among enabled providers the lowest
-manifest ID wins. Older hosts reject this capability; check
-`host_info.supports("image_compression")` for support. The ABI stays at version 1. The flattened `ImageCompressionOutput` wrapper
-preserves existing author `Output` struct literals and compiled plugins.
+### Local message previews (Preview)
 
-One global codec slot admits at most 32 MiB source data, 8192 pixels per axis,
-32 million pixels and 128 MiB decoder allocation. Output stops before the original
-byte length and never exceeds 8 MiB. Queued jobs retain source handles rather
-than decoded images. Cancellation is checked between bounded codec phases;
-a synchronous phase cannot be interrupted. No temporary file, FFmpeg process,
-network request or persistent image cache is introduced. Existing batch byte/item
-limits and account upload checks still apply.
+Declare `local_messages` and return `LocalMessageOutput` from a `composer`,
+`message`, or `panel` action. `local_message: {content, channel_id}` adds a
+dismissible private copy to the conversation with **Only you can see this**.
+`content` must contain non-whitespace text and be at most 8 KiB (UTF-8). Omit
+`channel_id` to use the conversation where the action ran; an explicit ID must
+match it. Results are discarded if the account or active conversation has
+changed. A preview-only result opens no result dialog and is never sent or
+persisted.
 
-### OpenRouter auto replies (preview)
+### Message alternatives (Preview)
 
-> **Separate Preview SDK — PR #671, not yet released.**
-> This OpenRouter section requires the [PR #671 host/SDK at `0ca2d2f4c5bd`](https://github.com/ViceVerse-cz/Serein/tree/0ca2d2f4c5bdf10124b6bad490d950e7cc0e24a3); it is separate from the other previews on this page.
+Grant `message_alternatives` to let a message action or message-event handler
+return `MessageAlternativesOutput`. Its `alternatives` carry the loaded
+conversation and message IDs, plain alternative `text`, a short identifying
+`note`, and whether to `show` the alternative initially. The message control
+identifies the extension and switches back to the original. The host accepts
+one alternative of up to 8 KiB, and only for the message selected by the user
+or delivered in the event. It rechecks that message and its text before applying
+the result. This does not edit the message or affect other readers.
 
-Declare `openrouter_auto_reply` and an `activation` action. Return the opt-in
-`OpenrouterAutoReplyOutput` wrapper to preserve the original `Output` Rust
-struct-literal API. This example also declares a panel action `open`:
+A provider with `message_events` also receives `shown` for non-ephemeral text
+entering the viewport, once per text change in the current conversation
+while its bounded history retains the message. Ordinary event subscribers
+do not receive the new kind.
 
-```rust
-use serein_extension_sdk::{Element, Invocation, OpenrouterAutoReplyOutput, Output};
+### Where menu, toolbar and composer actions appear (Preview)
 
-fn handle(input: Invocation) -> OpenrouterAutoReplyOutput {
-    if input.action == "activate" {
-        return OpenrouterAutoReplyOutput {
-            openrouter_auto_reply: true,
-            ..Default::default()
-        };
-    }
-    OpenrouterAutoReplyOutput {
-        output: Output {
-            panel: vec![Element::Text { text: "Configure the host service below.".into() }],
-            ..Default::default()
-        },
-        ..Default::default()
-    }
-}
-serein_extension_sdk::export!(handle);
+Each action sits where the plugin placed it, beside Serein's own entries. In the
+plugin's **Details**, the user can switch off **Show entries ungrouped**; that
+plugin's actions then sit under its name instead: menu actions (`message`, `user`,
+`channel`, `server`, `role`) inside the menu's **Extensions** submenu, `composer`
+actions inside the composer's **Tools** menu. These optional action fields describe
+the place:
+
+| Field | Values | Effect |
+| --- | --- | --- |
+| `icon` | An SVG document, at most 8 KiB | Drawn beside the label, and as the button in the message toolbar or composer bar. Only its shape is used; Serein tints it like its own icons and never loads its `<image>` references. |
+| `placement` | `top`, `after_copy`, `bottom`, `toolbar`, `bar`, `tools` | `top` / `bottom`: first or last entries of the menu (bottom entries sit above Copy ID). `after_copy` (message actions' default): right after the copy entries. `toolbar`: a button in the bar shown while hovering a message. `bar` (composer actions' default): a composer bar button, next to GIF and emoji or, by the user's choice, next to the attach button. `tools`: an entry directly in Tools. `toolbar` and `bar` need an icon; without one the action falls back to the menu. |
+| `menu` | Nonempty text, at most 64 bytes | Gathers the action under the plugin's own submenu with this name, like "Privacy Pruning ›". Menu actions only. |
+| `toggle` | `true` | A composer button that stays on or off for the current plugin runtime. Serein passes the new state to the action as the `on` value, `"true"` or `"false"`. Starting a new runtime does not replay clicks. Composer actions only. |
+
+```json
+{"id":"translate","label":"Translate","surface":"message",
+ "icon":"<svg …>…</svg>","placement":"after_copy"}
 ```
 
-Input `{"action":"activate"}` produces the flat output
-`{"openrouter_auto_reply":true,"replacement":null,"panel":[],"storage":null}`.
-The boolean is omitted by the SDK when false; omitted/false on activation leaves
-this plugin's service disabled. Null is invalid. True without the grant or from
-any surface other than activation is rejected. Older hosts reject the unsupported
-capability; API v1 and existing `Invocation`/`Output` remain compatible.
+For typed authoring, use `PlacementManifest` and `PlacedAction`. Existing SDK
+`Manifest` and `Action` literals continue to work without placement fields.
+Composer actions with `toggle: true` may also return `interface_tweaks`, and
+may set `icon_on` for their switched-on state. A right or Shift click on a
+composer bar button that is not a toggle arrives with the `click` value
+`secondary`. `needs_draft: true` shows a composer bar button only while the
+draft has text.
 
-An enabled plugin's panel displays native settings owned by Serein, outside
-`Invocation.values` and plugin storage. The plugin cannot select destinations,
-read/replace the key, obtain incoming text or inspect generated responses through
-this capability. No arbitrary HTTP endpoint, history query or unattended
-`HostEffect` is added. Existing `message_send` proposals still require Apply.
+### Composer status (Preview)
 
-The user selects up to 32 loaded individual/group DMs, a model ID and instructions,
-and saves an API key to the account-scoped OS credential store before explicitly
-starting. Only the new incoming text and instructions go to OpenRouter and its
-model provider. Requests/sends run only while the host is open and authenticated,
-Gateway connected, including at Home or while another conversation is loading.
-The host rechecks the private destination and permissions before sending, preserves
-navigation/drafts/reply targets, labels replies `[Auto reply]`, and suppresses
-mention pings. No private text, key or provider error body enters Wasm or diagnostics.
-
-The service ignores own/bot/webhook/system/history/update/delete events and messages
-older than the latest start. It skips excess arrivals: one in flight, six seconds
-between requests, 60 seconds per destination, 100 attempts per enabled plugin session,
-no queue/retry. Input is at most 8,000 bytes; instructions 1,024 bytes; model ID
-128 ASCII bytes; API key 256 graphic ASCII bytes; credential record 2,400 bytes.
-Requests use only HTTPS OpenRouter chat completions with no redirects/system proxy,
-a 30-second timeout, 512 completion-token limit and 64 KiB decoded response cap.
-Only completed nonblank text fitting 2,000 characters/8,000 bytes including the
-label is sent; rejection, refusal/truncation and connection/provider errors pause.
-
-Pause/disconnect/logout/account change, plugin disable/error or lost access cancels
-pending generation. Editing/deleting its source or a manual send cancels that
-reply. Saved settings never auto-start after sign-in/restart or disconnect. Forget
-removes settings/key; disable retains them but stops the service. See the
-[plugin setup guide](https://github.com/ViceVerse-cz/Serein/blob/0ca2d2f4c5bdf10124b6bad490d950e7cc0e24a3/extensions/plugins/openrouter-auto-reply/README.md).
-Synthetic mocks verify the contract; live OpenRouter billing and unofficial
-Discord behavior remain unverified and require an owner-controlled developer test.
+Grant `composer` and `composer_status` and declare one action with
+`surface: "draft"`. After a 250 ms pause, the host sends the current `composer`
+text to that action as `HookInvocation` with `hook: "draft"`. Return
+`ComposerStatusOutput` with up to 64 UTF-8 bytes of single-line status text.
+Empty text clears the status. The hook cannot modify the draft, open a result
+dialog or trigger other host actions. Results for an old draft, channel or
+account are discarded.

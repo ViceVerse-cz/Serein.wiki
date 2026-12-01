@@ -1,13 +1,14 @@
-> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
+> **Preview SDK — merged to main at 912dba1f, not yet released**
+> Source: [Serein `912dba1f9278`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e).
 
 # Voice and read state
 
 ### VoiceSnapshot: the current call
 
-Requires `voice_state`. This is the current active call, not a directory of calls
-or everyone in the selected server. An inaccessible or absent call produces an
-idle summary: no `channel_id`, phase `idle`, false flags and no participants.
+Requires `voice_state`. The call summary describes the current active call, not a directory
+of calls. An inaccessible or absent call produces an idle summary: no `channel_id`, phase
+`idle`, false flags and no participants. The additive `roster` lists tracked voice
+participants across channels with display names and voice flags when the host has them.
 
 | Wire field | SDK Rust / JSON type | Meaning | Reading from `voice: &VoiceSnapshot` |
 | --- | --- | --- | --- |
@@ -17,7 +18,8 @@ idle summary: no `channel_id`, phase `idle`, false flags and no participants.
 | `deafened` | `bool` / boolean | Current account's call deafen state. | `voice.deafened` |
 | `camera` | `bool` / boolean | Current account's call camera flag. No frames or device details are provided. | `voice.camera` |
 | `streaming` | `bool` / boolean | Local screen sharing is busy: starting, active, stopping or retiring. It is not proof that frames are currently being transmitted. | `voice.streaming` |
-| `participants` | `Vec<String>` / array of ID strings | At most 64 tracked participant IDs. No per-user voice flags or media are supplied. There is no `truncated` flag, so treat this as a bounded roster. | `voice.participants.len()` |
+| `participants` | `Vec<String>` / array of ID strings | At most 64 tracked participant IDs of the current call. Per-user names, voice flags and speaking arrive in `roster`; no media are supplied. There is no `truncated` flag, so treat this as a bounded roster. | `voice.participants.len()` |
+| `roster` | `Vec<VoiceRosterEntry>` / array of objects, absent when empty | Tracked participants across channels: at most 128 entries, only voice channels the account can view; names bounded and sanitized; no truncated flag. Each row carries `guild_id`, `channel_id`, `user_id`, optional resolved `name`, `muted`, `deafened`, `server_muted`, `server_deafened`, `speaking`, and optional `avatar` (the resolved user's avatar hash, not image bytes or a URL; absent until member data loads or when the user has none). `speaking` is the host's current speaking indication, not measured microphone activity; `name` is absent until member data loads. Empty on hosts predating the roster. | `voice.roster.iter()` |
 
 | `phase` | Meaning in the host |
 | --- | --- |

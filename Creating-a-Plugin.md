@@ -1,5 +1,5 @@
-> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
+> **Preview SDK — merged to main at 912dba1f, not yet released**
+> Source: [Serein `912dba1f9278`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e).
 
 # Build your first Serein plugin
 
@@ -20,17 +20,8 @@
 - [App snapshots and host actions](#app-snapshots-and-host-actions)
 - [Activation examples](#activation-examples)
 - [Custom Rich Presence example](#custom-rich-presence-example)
-- [Voice Messages example (preview)](#voice-messages-example-preview)
 - [ABI version 1](#abi-version-1)
 - [API proxy plugin (preview)](#api-proxy-plugin-preview)
-
-
-> **Photo compression: Preview PR #641, not yet released.**
-> **Voice Messages is a separate, unmerged preview: PR #566.** Its
-> `voice_messages` capability, types, snippets and recorder behavior below apply
-> only to [that host/SDK source](https://github.com/ViceVerse-cz/Serein/tree/97d419515e427a885af41683857bb247a0abed7e),
-> not this photo-compression host. They are retained here for creator-reference
-> continuity. Current-host discovery does not advertise `voice_messages`.
 
 
 > **Preview SDK — PR #411, not yet released.** The branch adds approved reply,
@@ -59,13 +50,13 @@ app; return the appropriate output or host action instead.
 
 ## Before you start
 
-Published catalog plugins live in [`extensions/plugins`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins) and
+Published catalog plugins live in [`extensions/plugins`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e/extensions/plugins) and
 build against this SDK; this workspace holds the SDK and its authoring examples.
 
 You need a Serein source checkout, Rust installed through `rustup`, and Python 3
 available as `python`. Run commands in that checkout so Rust uses its pinned
 `rust-toolchain.toml`. Building the native demo also needs the platform build
-prerequisites in the [repository README](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/README.md). No Discord account or
+prerequisites in the [repository README](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/README.md). No Discord account or
 credentials are needed for this tutorial.
 
 You will create **Hello Context**, a small panel that displays the selected
@@ -90,23 +81,21 @@ may not be available in a released build.
 
 | Example | What it demonstrates |
 | --- | --- |
-| [Photo compression](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins/photo-compression/src/lib.rs) | Granted host-owned photo compression, configurable panel and saved policy |
-| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
-| [Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/guild-inspector/src/lib.rs) | Loaded channel/thread permissions, member nicknames, roles and server profiles |
-| [Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/conversation-inspector/src/lib.rs) | Rich summaries, forum flags, typing/pins and host discovery |
-| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
-| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
-| [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/rgb-cycle/src/lib.rs) | Host-scheduled, smoothly eased appearance updates with saved settings |
-| [OpenRouter Auto Reply](https://github.com/ViceVerse-cz/Serein/tree/0ca2d2f4c5bdf10124b6bad490d950e7cc0e24a3/extensions/plugins/openrouter-auto-reply) | Opt-in activation wrapper; native host owns the key, private-conversation allowlist, requests and auto replies. Separate [PR #671 preview](SDK-Outputs-and-Actions#openrouter-auto-replies-preview); requires that host/SDK. |
-| [Custom Rich Presence](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins/custom-rpc) | Native activity editor/preview, saved Apply/Stop controls and activation restore through the bounded `rich_presence` capability |
-| [Voice Messages](https://github.com/ViceVerse-cz/Serein/tree/97d419515e427a885af41683857bb247a0abed7e/extensions/plugins/voice-messages) | Opt-in native recorder gate and saved duration, waveform style and suppression settings; Wasm never captures or receives audio |
+| [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/app-toolbox/src/lib.rs) | App snapshots and all supported host actions |
+| [Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/guild-inspector/src/lib.rs) | Loaded channel/thread permissions, member nicknames, roles and server profiles |
+| [Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/conversation-inspector/src/lib.rs) | Rich summaries, forum flags, typing/pins and host discovery |
+| [Message Counter](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/message-counter/src/lib.rs) | Reactive events, saved counters and a reset button |
+| [Message Delete Protector](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/extensions/plugins/message-delete-protector/src/lib.rs) | Opt-in activation enabling host-managed message retention |
+| [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/rgb-cycle/src/lib.rs) | Host-scheduled, smoothly eased appearance updates with saved settings |
+| [Custom Rich Presence](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e/extensions/plugins/custom-rpc) | Native activity editor/preview, saved Apply/Stop controls and activation restore through the bounded `rich_presence` capability |
+| [Equicord-derived safe tools](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/extensions/plugins/README.md#equicord-derived-safe-tools) | Least-privilege offline transformations, stored tags/rules, selected-message display, and Apply-reviewed browser navigation |
 
 For this tutorial, use `app-toolbox/` in a development copy. Keep its `Cargo.toml`,
 and replace `manifest.json` and `src/lib.rs` with the examples below. The Cargo
 package stays named `app-toolbox`; the manifest gives the installed plugin its identity.
 
-For a separate repository, also copy [`extensions/sdk`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/sdk) as `sdk/`,
-[`extensions/pack.py`](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/pack.py) as `pack.py`, and this directory's
+For a separate repository, also copy [`extensions/sdk`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e/extensions/sdk) as `sdk/`,
+[`extensions/pack.py`](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/extensions/pack.py) as `pack.py`, and this directory's
 workspace `Cargo.toml` and `Cargo.lock`. In the copied `Cargo.toml`, add `"sdk"` to
 `members` and set `serein-extension-sdk = { path = "sdk" }`. Remove unused plugin
 members. Dependencies inherit from that workspace.
@@ -148,7 +137,7 @@ Replace the example author and source URL before publishing.
 | `license` | string | License label; include the actual license in your source too. |
 | `source` | string | Public HTTPS source link, at most 2,048 UTF-8 bytes, without embedded credentials. It is metadata, not code to execute. |
 | `kind` | string | `plugin` for Wasm; declarative themes use `theme`. |
-| `capabilities` | string array | Only the permissions needed. Each requires consent; names must be known and unique. At most 64 declarations, with 52 supported today; see the [capability reference](API-and-Security-Reference#capability-reference) for their scopes. |
+| `capabilities` | string array | Only the permissions needed. Each requires consent; names must be known and unique. At most 64 declarations, with 54 supported today; see the [capability reference](API-and-Security-Reference#capability-reference) for their scopes. |
 | `actions` | object array | Entry points invoked by users or the host. Plugins need 1–16 actions with unique IDs. |
 
 Plugins that use `data_queries` or `action_feedback` also declare `app_events` and
@@ -193,7 +182,7 @@ once every 250 ms after the previous call completes. Decode it with `TickInvocat
 The host accepts only `appearance` output, eases colors between accepted results,
 and pauses the schedule after an error until the plugin is disabled and re-enabled.
 There is no render callback, persistent Wasm instance, message/composer context, or
-guaranteed timer precision. See [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/rgb-cycle/src/lib.rs) for a complete handler.
+guaranteed timer precision. See [RGB Cycle](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/rgb-cycle/src/lib.rs) for a complete handler.
 
 ### Generate and check a typed manifest
 
@@ -378,7 +367,7 @@ cargo run --locked --release -p extensions --example legacy_sdk_check
 
 It exercises old foreground snapshots and five old data-event variants in the
 real offline Wasm sandbox, and rejects newer event kinds against the original
-manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/crates/extensions/tests/fixtures/sdk-legacy/README.md).
+manifest before execution. See [fixture provenance](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/crates/extensions/tests/fixtures/sdk-legacy/README.md).
 This check does not test install/enable/disable/reload or account lifecycle.
 
 Generate Rust API docs with:
@@ -399,7 +388,7 @@ explain existing examples and the ABI; they are references, not extra tutorial s
 
 ## Try the conversation actions example
 
-[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/app-actions/src/lib.rs) provides a compact form for sending,
+[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/app-actions/src/lib.rs) provides a compact form for sending,
 editing/deleting, reactions, pins, read markers and thread creation. It requests
 separate write grants and produces one proposal per click. Inspect the destination
 and text in the native confirmation before choosing Apply. Importing or opening
@@ -420,8 +409,8 @@ operations offline through real Wasm.
 
 ## Reactive message plugins
 
-Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/message-counter/manifest.json) and
-[handler](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/message-counter/src/lib.rs), then read the
+Start with [Message Counter's manifest](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/message-counter/manifest.json) and
+[handler](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/message-counter/src/lib.rs), then read the
 [message event fields](SDK-Inputs-and-Events#message-event-fields).
 Declare `message_events` and a `message_event` action, match the kind, and handle
 partial updates. Saving state requires a separate `storage` grant.
@@ -435,11 +424,11 @@ action to display saved results.
 The [app data reference](SDK-App-Data#app-data) explains
 every snapshot field, including unavailable and partial data.
 [Outputs and actions](SDK-Outputs-and-Actions#outputs-and-host-actions)
-explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/app-toolbox/src/lib.rs)
+explains proposals and their grants. [App Toolbox](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/app-toolbox/src/lib.rs)
 demonstrates loaded account profiles, joined servers, selected-channel details,
 message metadata, relationships, scrolling preferences and device-local notification
 settings, and the original 12 host-effect types.
-[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/app-actions/src/lib.rs) demonstrates explicit message,
+[Conversation Actions](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/app-actions/src/lib.rs) demonstrates explicit message,
 reaction, pin, read-state and thread proposals using `AppAction`. Its separate
 write grants never authorize background actions; each proposal needs Apply.
 Preview reply, loaded-sticker, forward, channel, group/DM, server, role,
@@ -451,20 +440,20 @@ with `app_events` and the relevant read grants; it stores no event counts or
 conversation data. Detailed events are coalesced invalidation hints, not a full
 change log. See [event grants and reasons](SDK-Inputs-and-Events#appeventkind-why-an-app-observer-ran).
 
-[Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/guild-inspector/src/lib.rs) is a smaller, separate example for
+[Guild Inspector](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/guild-inspector/src/lib.rs) is a smaller, separate example for
 `channel_metadata` and `member_details`. It displays unknown topic/settings and
 permission values explicitly, caps its display to five loaded member rows and
 eight role labels, and fetches nothing. Its observer adds `app_events` and
 `data_events` and remains passive. Build/package it with the same commands using
 `-p guild-inspector`, `guild_inspector.wasm`, and its own manifest.
 
-[Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/examples/extensions/conversation-inspector/src/lib.rs) demonstrates
+[Conversation Inspector](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/examples/extensions/conversation-inspector/src/lib.rs) demonstrates
 `message_content`, `forum_data`, `conversation_activity` and public `host`
 discovery, including unknown pins and unsupported polls. It uses reusable offline
 fixtures and stays passive for events. Build it with `-p conversation-inspector`
 and package `conversation_inspector.wasm` with its own manifest.
 
-For failures, the host reports [sanitized execution categories](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/docs/extensions.md#safe-execution-diagnostics)
+For failures, the host reports [sanitized execution categories](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/docs/extensions.md#safe-execution-diagnostics)
 with practical next checks. Native dispatch tests do not substitute for real Wasm
 fuel/memory validation; private input/output is never echoed in these errors.
 
@@ -474,7 +463,7 @@ and [Panels and storage](SDK-Panels-and-Storage#panels-and-storage).
 
 ## Activation examples
 
-[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins/message-delete-protector/src/lib.rs) is an opt-in
+[Message delete protector](https://github.com/ViceVerse-cz/Serein/blob/912dba1f92786338b195879ea7185eefcd020d3e/extensions/plugins/message-delete-protector/src/lib.rs) is an opt-in
 activation plugin whose handler sets `preserve_deleted_messages` on activation. The host
 interprets successful activation with the `deleted_messages` grant as consent to keep
 loaded deleted messages in bounded session memory while enabled. The handler does
@@ -497,7 +486,7 @@ Authors package compiled bytes; Serein never runs their build scripts.
 
 ## Custom Rich Presence example
 
-The [Custom Rich Presence editor](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f/extensions/plugins/custom-rpc) is a complete preview SDK
+The [Custom Rich Presence editor](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e/extensions/plugins/custom-rpc) is a complete preview SDK
 example. It declares `rich_presence` and `storage`, returns `RichPresenceOutput`,
 and uses `Element::ActivityPreview` alongside native form controls. Preview and
 draft edits do not publish; Apply returns Set and saves the applied fields. Stop
@@ -519,48 +508,12 @@ and honors account visibility. The plugin cannot read credentials or perform
 network requests. Read the [full field/lifecycle reference](SDK-Outputs-and-Actions#custom-rich-presence)
 before building a different presence editor.
 
-## Voice Messages example (preview)
-
-> **Separate PR #566 host/SDK only.** This recorder API is not implemented in
-> the photo-compression branch. Use [the pinned PR #566 source](https://github.com/ViceVerse-cz/Serein/tree/97d419515e427a885af41683857bb247a0abed7e)
-> for the types, snippets, build commands and native recorder behavior in this section.
-
-The [Voice Messages source](https://github.com/ViceVerse-cz/Serein/blob/97d419515e427a885af41683857bb247a0abed7e/extensions/plugins/voice-messages/src/lib.rs)
-uses the opt-in `VoiceMessagesOutput` wrapper and requests `voice_messages` plus
-`storage`. Activation contributes valid saved settings or defaults. **Open** is
-passive; **Save voice message settings** validates the complete form, persists
-preferences and applies them to new recordings without starting the microphone.
-Corrupt saved values do not enable a contribution until explicit Save repairs
-them. See the [typed field/interaction reference](SDK-Outputs-and-Actions#voice-messages).
-
-Build and package from `extensions/`:
-
-```sh
-cargo test --locked -p voice-messages
-cargo build --locked --release --target wasm32-unknown-unknown -p voice-messages
-python pack.py plugins/voice-messages/manifest.json target/wasm32-unknown-unknown/release/voice_messages.wasm plugins/packages/voice-messages.serein-extension
-```
-
-Import into an offline `--demo` host, or use its bundled opt-in card in Settings >
-Extensions, review grants, and enable it. Normal builds also include this bounded
-starter without automatically enabling it or waiting for catalog publication. In live-capable
-builds native users choose **Record voice message** from the composer's **+** menu,
-then **Record**, **Stop**, review and **Send**. Opening the dialog alone does not
-capture audio. The native host alone owns devices, capture and upload.
-Wasm has no microphone/filesystem/network imports or recording data. Recordings
-remain in session memory, with each encoded Ogg/Opus clip capped at 120 seconds
-and 8 MiB and native capture buffers bounded separately. The host enforces native
-mute/PTT/OS permission handling and capture release on cancel, navigation,
-disable, logout and call teardown. Synthetic tests do not authorize live microphone
-use or prove Discord compatibility.
-
 ## ABI version 1
 
 Existing `Invocation`, `Output`, `dispatch` and `export!` APIs and struct literal
 shapes remain supported. Opt into events with `EventInvocation`, or app data and
 actions with `AppInvocation` / `AppOutput`, custom activity contributions with
-`RichPresenceOutput`, native recorder preferences with `VoiceMessagesOutput`,
-or REST proxy configuration with `ApiProxyOutput`.
+`RichPresenceOutput`, or REST proxy configuration with `ApiProxyOutput`.
 Existing compiled plugins need no rebuild.
 
 Older hosts reject unsupported capabilities/surfaces. `api_version: 1` is not a

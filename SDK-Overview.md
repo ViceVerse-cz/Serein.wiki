@@ -1,5 +1,5 @@
-> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
+> **Preview SDK — merged to main at 912dba1f, not yet released**
+> Source: [Serein `912dba1f9278`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e).
 
 # SDK overview
 
@@ -12,14 +12,6 @@
 - [Version and compatibility](#version-and-compatibility)
 - [Coverage and boundaries](#coverage-and-boundaries)
 - [Next steps](#next-steps)
-
-
-> **Photo compression: Preview PR #641, not yet released.**
-> **Voice Messages is a separate, unmerged preview: PR #566.** Its
-> `voice_messages` capability, types, snippets and recorder behavior below apply
-> only to [that host/SDK source](https://github.com/ViceVerse-cz/Serein/tree/97d419515e427a885af41683857bb247a0abed7e),
-> not this photo-compression host. They are retained here for creator-reference
-> continuity. Current-host discovery does not advertise `voice_messages`.
 
 
 > **Preview SDK — PR #411, not yet released.** This branch adds approved reply,
@@ -66,6 +58,7 @@ for state that survives invocations.
 | Inspect channels, members or roles | [Channel metadata](SDK-Channels-and-Guilds#channelmetadatasnapshot-loaded-channel-settings-threads-and-permissions) and [member details](SDK-Members-and-Roles#memberdetailssnapshot-loaded-guild-members-and-role-labels) | `channel_metadata` and/or `member_details` |
 | Format the current draft | [Composer input](SDK-Inputs-and-Events#common-input-fields) and [replacement output](SDK-Outputs-and-Actions#every-output-field) | `composer` and a `composer` action |
 | Open a conversation or native settings page | [Navigation actions](SDK-Outputs-and-Actions#open-conversations-profiles-and-search) | `navigation`; read grants remain separate |
+| Open a reviewed external HTTPS URL in the browser | [External navigation (Preview)](SDK-Outputs-and-Actions#open-an-external-https-url-preview) | `external_navigation`; exact URL and native Apply/link confirmation required |
 | Change scrolling or sound preferences | [Reading settings](SDK-Outputs-and-Actions#change-local-reading-settings) and [notification settings](SDK-Outputs-and-Actions#change-device-local-notification-settings) | `local_settings` or `notification_settings`; each change requires Apply |
 | Send/edit messages, react, or manage threads | [App actions](SDK-Outputs-and-Actions#app-actions) | Separate write grants; native permissions and Apply |
 | Manage channels, server settings, roles or members | [Channel/server actions](SDK-Outputs-and-Actions#channels-conversations-and-servers) and [roles/moderation](SDK-Outputs-and-Actions#roles-and-moderation) | `channel_control`, `server_control`, `role_control` or `moderation_control`; native permissions and Apply |
@@ -73,10 +66,8 @@ for state that survives invocations.
 | Join a call or control host-mediated devices/screen share | [App actions](SDK-Outputs-and-Actions#app-actions) | `voice_connect`, `camera_control`, `audio_settings` or `media_control`; explicit Apply |
 | React to app changes | [App events](SDK-Inputs-and-Events#appeventkind-why-an-app-observer-ran) | `app_events`, the relevant data grants, and `data_events` for the event kinds that require it |
 | Save plugin preferences | [Panels and storage](SDK-Panels-and-Storage#panels-and-storage) | `storage` |
-| Auto reply in selected people/group DMs with OpenRouter | [OpenRouter auto replies](SDK-Outputs-and-Actions#openrouter-auto-replies-preview) | Preview `openrouter_auto_reply`, host-owned key/allowlist and explicit Start; no Wasm networking or message access. Separate [PR #671 preview](SDK-Outputs-and-Actions#openrouter-auto-replies-preview); requires that host/SDK. |
 | Configure a REST-only HTTP/HTTPS proxy before login | [API proxy](SDK-Outputs-and-Actions#api-proxy-preview) | Preview `api_proxy`, optional `storage`; device-wide narrow scope, no account data or calls |
 | Publish a custom activity from a native editor | [Custom Rich Presence](SDK-Outputs-and-Actions#custom-rich-presence) | `rich_presence`, explicit panel actions, and `storage` for saved settings; activity sharing remains a separate user choice |
-| Opt into the native voice-message recorder | [Voice Messages](SDK-Outputs-and-Actions#voice-messages) | Preview `voice_messages`; panel/activation configuration, separate `storage` for preferences; capture and Send stay in native UI |
 | Change the app's visual appearance | [Theme guide](Creating-a-Theme) and [appearance output](SDK-Outputs-and-Actions#every-output-field) | A declarative theme, or `appearance` for a plugin overlay |
 | Animate an appearance while enabled | [Scheduled ticks](Creating-a-Plugin#scheduled-appearance-ticks) | One preview `tick` action and `appearance` |
 
@@ -140,7 +131,7 @@ contract; they are not standalone packages.
 | Rust type | The corresponding type exported by `serein_extension_sdk` |
 | Capability | A manifest permission that must also be granted by the user |
 | Action ID | Your manifest's stable action name; received in `action` |
-| Surface | Where the host can invoke an action: `panel`, `message`, `composer`, `activation`, `message_event`, `app_event`, or preview `tick` |
+| Surface | Where the host can invoke an action: `panel`, `message`, `composer`, `activation`, `message_event`, `app_event`, preview `tick` and `draft`, or the `user`, `channel`, `server` and `role` context menus |
 | Snapshot | Bounded app data captured for one invocation, not a live object or fetch API |
 | Effect | A validated proposal for an app operation; at most one per foreground result |
 | Partial / truncated | Some data was not loaded or did not fit the stated bound |
@@ -189,11 +180,6 @@ channel/DM notification state, group/DM controls, server settings and emoji,
 invites, roles, member moderation, host device selection and native screen-share
 controls. These operations use the same permission checks, queues and failure
 handling as native app actions.
-
-The preview Voice Messages plugin enables the host recorder and edits bounded
-preferences. Its `VoiceMessagesOutput` wrapper preserves original SDK `Output`
-struct literals. It cannot capture audio, inspect recordings or send them; those
-actions remain explicit native user controls.
 
 It is not a complete Discord API. Poll voting and slash-command execution are
 not generic SDK operations in this revision. File/device/screen choices stay in

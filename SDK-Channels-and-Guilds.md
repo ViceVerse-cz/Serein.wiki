@@ -1,5 +1,5 @@
-> **Preview SDK - PR #641; separate Voice Messages preview PR #566, not yet released**
-> Source: [Serein `7ddd47cade4c`](https://github.com/ViceVerse-cz/Serein/tree/7ddd47cade4ca14bd964abc70f7391f3919f441f).
+> **Preview SDK — merged to main at 912dba1f, not yet released**
+> Source: [Serein `912dba1f9278`](https://github.com/ViceVerse-cz/Serein/tree/912dba1f92786338b195879ea7185eefcd020d3e).
 
 # Channels and guilds
 
@@ -144,8 +144,8 @@ Discord. In the examples, `directory` is the borrowed group.
 
 | Wire field | SDK Rust / JSON type | Meaning | Reading it |
 | --- | --- | --- | --- |
-| `items` | `Vec<ChannelSnapshot>` / array | Up to 100 distinct loaded, visible channel records, further limited by the byte budget. No stable sorting contract is promised. | `directory.items.iter().find(\|channel\| channel.id == "100")` |
-| `truncated` | `bool` / boolean | The collector stopped because a list or byte limit was reached. | `directory.truncated` |
+| `items` | `Vec<ChannelSnapshot>` / array | Distinct loaded, visible channel records. Every channel of the focus server comes first, up to 250 records within its own 48-KiB budget; up to 100 records from other servers and direct conversations then fill the shared 10-KiB budget. The focus server is the server of the dock item an `interface_click` names (its `guild_id`), otherwise the `guild_id` of the selected dock item in the plugin's last restated interface, otherwise the server of the natively selected channel. No ordering is promised beyond the focus server coming first; each item carries `parent_id` and `position` so plugins sort it themselves. | `directory.items.iter().find(\|channel\| channel.id == "100")` |
+| `truncated` | `bool` / boolean | The collector stopped because a list or byte limit was reached, for the focus server or the rest. | `directory.truncated` |
 
 ### ForumDataSnapshot: loaded sibling posts and threads
 
